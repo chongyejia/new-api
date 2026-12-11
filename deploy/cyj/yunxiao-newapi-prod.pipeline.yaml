@@ -58,7 +58,7 @@ stages:
                   exit 2
                 fi
                 short_sha="$(printf '%s' "$source_commit" | cut -c1-9)"
-                printf 'v1.0.0-rc.51+cyj.%s\n' "$short_sha" > VERSION
+                printf 'v1.0.0-rc.52+cyj.%s\n' "$short_sha" > VERSION
           docker_build_step:
             step: ACRDockerBuild
             name: Build new-api image
