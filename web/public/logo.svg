@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" fill="none">
+  <defs>
+    <linearGradient id="cyjBg" x1="256" y1="16" x2="256" y2="496" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#151D2A" />
+      <stop offset="55%" stop-color="#0B1018" />
+      <stop offset="100%" stop-color="#070B11" />
+    </linearGradient>
+    <radialGradient id="cyjTopSheen" cx="256" cy="64" r="280" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFBF00" stop-opacity="0.18" />
+      <stop offset="58%" stop-color="#FFBF00" stop-opacity="0.03" />
+      <stop offset="100%" stop-color="#FFBF00" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="cyjCoreGlow" cx="256" cy="256" r="134" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFBF00" stop-opacity="0.32" />
+      <stop offset="55%" stop-color="#FF9A14" stop-opacity="0.08" />
+      <stop offset="100%" stop-color="#FFBF00" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="cyjRim" x1="112" y1="20" x2="400" y2="492" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFE680" stop-opacity="0.48" />
+      <stop offset="45%" stop-color="#FFBF00" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#FF9A14" stop-opacity="0.14" />
+    </linearGradient>
+    <linearGradient id="cyjRingGrad" x1="112" y1="120" x2="392" y2="392" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFE88A" />
+      <stop offset="48%" stop-color="#FFBF00" />
+      <stop offset="100%" stop-color="#FF9500" />
+    </linearGradient>
+    <linearGradient id="cyjSparkGrad" x1="256" y1="172" x2="256" y2="340" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFF7CC" />
+      <stop offset="50%" stop-color="#FFBF00" />
+      <stop offset="100%" stop-color="#F29500" />
+    </linearGradient>
+    <radialGradient id="cyjNodeHalo" cx="374" cy="193" r="46" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFE47A" stop-opacity="0.62" />
+      <stop offset="100%" stop-color="#FFBF00" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="cyjNodeOrb" cx="368" cy="187" r="28" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFF8D6" />
+      <stop offset="45%" stop-color="#FFCC29" />
+      <stop offset="100%" stop-color="#F29500" />
+    </radialGradient>
+  </defs>
+
+  <!-- Obsidian squircle container -->
+  <rect x="16" y="16" width="480" height="480" rx="116" fill="url(#cyjBg)" />
+  <rect x="16" y="16" width="480" height="480" rx="116" fill="url(#cyjTopSheen)" />
+  <rect x="20" y="20" width="472" height="472" rx="112" stroke="url(#cyjRim)" stroke-width="8" />
+
+  <!-- Subtle core illumination -->
+  <circle cx="256" cy="256" r="134" fill="url(#cyjCoreGlow)" />
+
+  <!-- Secondary architectural telemetry ring -->
+  <circle
+    cx="256"
+    cy="256"
+    r="164"
+    stroke="#FFBF00"
+    stroke-opacity="0.18"
+    stroke-width="6"
+    stroke-dasharray="12 16"
+  />
+
+  <!-- Primary golden orbital gateway ring (280 deg arc, aperture at upper-right) -->
+  <path
+    d="M 387.1 283.9 A 134 134 0 1 1 306.2 131.8"
+    stroke="url(#cyjRingGrad)"
+    stroke-width="38"
+    stroke-linecap="round"
+  />
+
+  <!-- Orbiting golden gateway node in the aperture -->
+  <circle cx="374.3" cy="193.1" r="46" fill="url(#cyjNodeHalo)" />
+  <circle cx="374.3" cy="193.1" r="23" fill="url(#cyjNodeOrb)" />
+
+  <!-- Central 4-point AI gateway spark -->
+  <path
+    d="M 256 172 C 265 224 288 247 340 256 C 288 265 265 288 256 340 C 247 288 224 265 172 256 C 224 247 247 224 256 172 Z"
+    fill="url(#cyjSparkGrad)"
+  />
+</svg>

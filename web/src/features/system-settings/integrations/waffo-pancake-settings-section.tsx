@@ -387,19 +387,21 @@ export function WaffoPancakeSettingsSection({
         </p>
       </div>
       <div className='grid min-w-0 gap-x-5 gap-y-4 lg:grid-cols-2'>
-        {/* Blue box — webhook configuration only. */}
-        <div className='rounded-md bg-blue-50 p-4 text-sm text-blue-900 lg:col-span-2 dark:bg-blue-950 dark:text-blue-100'>
-          <p className='mb-2 font-medium'>{t('Webhook Configuration:')}</p>
-          <ul className='list-inside list-disc space-y-1'>
+        {/* Info callout — webhook configuration only. */}
+        <div className='border-brand-border/75 bg-brand-soft/45 text-foreground dark:bg-card/85 rounded-xl border p-4 text-sm lg:col-span-2'>
+          <p className='text-primary mb-2 font-semibold'>
+            {t('Webhook Configuration:')}
+          </p>
+          <ul className='list-inside list-disc space-y-1.5 text-foreground/90'>
             <li>
               {t('Webhook URL (Test):')}{' '}
-              <code className='rounded bg-blue-100 px-1 py-0.5 text-xs dark:bg-blue-900'>
+              <code className='border-border/70 bg-panel text-primary rounded-md border px-1.5 py-0.5 font-mono text-xs'>
                 {'<ServerAddress>/api/waffo-pancake/webhook/test'}
               </code>
             </li>
             <li>
               {t('Webhook URL (Production):')}{' '}
-              <code className='rounded bg-blue-100 px-1 py-0.5 text-xs dark:bg-blue-900'>
+              <code className='border-border/70 bg-panel text-primary rounded-md border px-1.5 py-0.5 font-mono text-xs'>
                 {'<ServerAddress>/api/waffo-pancake/webhook/prod'}
               </code>
             </li>
@@ -477,8 +479,8 @@ export function WaffoPancakeSettingsSection({
               for. Subscriptions reuse the same Store but get their own
               per-plan product, configured in the Subscriptions admin.
             */}
-          <div className='rounded-md border border-blue-200 bg-blue-50 p-3 text-xs text-blue-900 dark:border-blue-900/60 dark:bg-blue-950/40 dark:text-blue-100'>
-            <p className='mb-1 font-medium'>
+          <div className='border-brand-border/75 bg-brand-soft/45 text-foreground/90 dark:bg-card/85 rounded-xl border p-3.5 text-xs leading-relaxed'>
+            <p className='text-primary mb-1 font-semibold'>
               {t('Why only one store + product?')}
             </p>
             <ul className='list-inside list-disc space-y-1'>

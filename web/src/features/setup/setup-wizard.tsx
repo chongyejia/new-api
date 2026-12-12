@@ -283,20 +283,24 @@ export function SetupWizard() {
   }
 
   return (
-    <div className='bg-muted/40 relative min-h-svh py-10'>
-      <div className='absolute top-4 right-4 sm:top-6 sm:right-6'>
+    <div className='bg-background relative min-h-svh overflow-x-clip py-10'>
+      <div
+        aria-hidden='true'
+        className='cyj-aurora-subpage pointer-events-none absolute inset-x-0 top-0 h-[400px]'
+      />
+      <div className='relative z-10 flex justify-end px-4 sm:px-6'>
         <LanguageSwitcher />
       </div>
-      <div className='container mx-auto flex max-w-5xl flex-col gap-8 px-4 sm:px-6'>
+      <div className='relative z-10 container mx-auto mt-2 flex max-w-5xl flex-col gap-8 px-4 sm:px-6'>
         <div className='flex flex-col items-center gap-3'>
           <div className='relative h-12 w-12'>
             {systemConfigLoading ? (
-              <Skeleton className='absolute inset-0 rounded-full' />
+              <Skeleton className='absolute inset-0 rounded-xl' />
             ) : (
               <img
                 src={logo}
                 alt={t('System logo')}
-                className='h-12 w-12 rounded-full object-cover shadow-sm'
+                className='h-12 w-12 rounded-xl object-contain shadow-sm'
               />
             )}
           </div>
@@ -314,7 +318,7 @@ export function SetupWizard() {
           </p>
         </div>
 
-        <Card className='shadow-lg'>
+        <Card className='cyj-surface-card rounded-2xl shadow-lg'>
           <CardHeader className='space-y-2'>
             <CardTitle className='text-xl font-semibold'>
               {t('System setup wizard')}
@@ -332,20 +336,21 @@ export function SetupWizard() {
                 return (
                   <li
                     key={step.titleKey}
-                    className={cn('rounded-xl border p-3', {
-                      'border-primary ring-primary/20 ring-2': isActive,
-                      'border-primary/40 bg-primary/5':
+                    className={cn('rounded-xl border p-3 transition-colors', {
+                      'border-brand bg-brand-soft/60 ring-brand/20 ring-2':
+                        isActive,
+                      'border-brand-border bg-brand-soft/35':
                         !isActive && isCompleted,
-                      'border-muted bg-card': !isActive && !isCompleted,
+                      'border-border/80 bg-card': !isActive && !isCompleted,
                     })}
                   >
                     <div className='flex items-start gap-3'>
                       <span
                         className={cn(
-                          'flex size-6 items-center justify-center rounded-md border text-xs font-semibold',
+                          'flex size-6 shrink-0 items-center justify-center rounded-md border text-xs font-semibold',
                           isActive || isCompleted
-                            ? 'border-primary bg-primary text-primary-foreground'
-                            : 'border-muted-foreground/40 text-muted-foreground'
+                            ? 'border-brand bg-brand text-brand-foreground'
+                            : 'border-border text-muted-foreground'
                         )}
                       >
                         {index + 1}

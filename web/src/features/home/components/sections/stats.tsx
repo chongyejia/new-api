@@ -16,112 +16,257 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { useRef, useEffect, useCallback } from 'react'
-import { useTranslation } from 'react-i18next'
-
-interface CounterProps {
-  end: number
-  suffix?: string
-  prefix?: string
-  duration?: number
-  decimals?: number
-}
-
-function Counter(props: CounterProps) {
-  const { end, suffix = '', prefix = '', duration = 1600, decimals = 0 } = props
-  const ref = useRef<HTMLSpanElement>(null)
-  const startedRef = useRef(false)
-
-  const formatValue = useCallback(
-    (v: number) =>
-      decimals > 0 ? v.toFixed(decimals) : Math.round(v).toLocaleString(),
-    [decimals]
-  )
-
-  const animate = useCallback(() => {
-    const el = ref.current
-    if (!el) return
-    const start = performance.now()
-    const step = (now: number) => {
-      const progress = Math.min((now - start) / duration, 1)
-      const eased = 1 - Math.pow(1 - progress, 3)
-      el.textContent = `${prefix}${formatValue(eased * end)}${suffix}`
-      if (progress < 1) requestAnimationFrame(step)
-    }
-    requestAnimationFrame(step)
-  }, [end, duration, prefix, suffix, formatValue])
-
-  useEffect(() => {
-    const el = ref.current
-    if (!el) return
-
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
-    if (mq.matches) {
-      el.textContent = `${prefix}${formatValue(end)}${suffix}`
-      return
-    }
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting && !startedRef.current) {
-          startedRef.current = true
-          animate()
-          observer.unobserve(el)
-        }
-      },
-      { threshold: 0.5 }
-    )
-
-    observer.observe(el)
-    return () => observer.disconnect()
-  }, [animate, end, prefix, suffix, formatValue])
-
-  return (
-    <span ref={ref} className='tabular-nums'>
-      {prefix}0{suffix}
-    </span>
-  )
-}
+import { useRef, type ReactNode } from 'react'
+import {
+  Bedrock,
+  Claude,
+  Cohere,
+  DeepSeek,
+  Doubao,
+  Flux,
+  Gemini,
+  Grok,
+  Kimi,
+  Meta,
+  Midjourney,
+  Minimax,
+  Mistral,
+  OpenAI,
+  Perplexity,
+  Qwen,
+  Suno,
+  VertexAI,
+  Volcengine,
+  Zhipu,
+} from '@lobehub/icons'
+import { Link } from '@tanstack/react-router'
+import {
+  motion,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform,
+} from 'motion/react'
 
 interface StatsProps {
   className?: string
 }
 
-interface StatItem {
-  end: number
-  suffix: string
-  label: string
-  decimals?: number
+interface MarqueeProvider {
+  id: string
+  name: string
+  vendor: string
+  tag: string
+  icon: ReactNode
+}
+
+const MARQUEE_ROW_ONE: MarqueeProvider[] = [
+  {
+    id: 'openai',
+    name: 'GPT-4.1',
+    vendor: 'OpenAI',
+    tag: 'CHAT',
+    icon: <OpenAI size={15} />,
+  },
+  {
+    id: 'claude',
+    name: 'Claude Sonnet 4.5',
+    vendor: 'Anthropic',
+    tag: 'CODE',
+    icon: <Claude.Color size={15} />,
+  },
+  {
+    id: 'gemini',
+    name: 'Gemini 2.5 Pro',
+    vendor: 'Google',
+    tag: 'MULTI',
+    icon: <Gemini.Color size={15} />,
+  },
+  {
+    id: 'deepseek',
+    name: 'DeepSeek V3.2',
+    vendor: 'DeepSeek',
+    tag: 'REASON',
+    icon: <DeepSeek.Color size={15} />,
+  },
+  {
+    id: 'qwen',
+    name: 'Qwen 3 Max',
+    vendor: 'Alibaba',
+    tag: 'CHAT',
+    icon: <Qwen.Color size={15} />,
+  },
+  {
+    id: 'doubao',
+    name: 'Doubao Seed',
+    vendor: 'ByteDance',
+    tag: 'MULTI',
+    icon: <Doubao.Color size={15} />,
+  },
+  {
+    id: 'kimi',
+    name: 'Kimi K2',
+    vendor: 'Moonshot',
+    tag: 'LONG',
+    icon: <Kimi.Color size={15} />,
+  },
+  {
+    id: 'zhipu',
+    name: 'GLM-4.7',
+    vendor: 'Zhipu',
+    tag: 'CHAT',
+    icon: <Zhipu.Color size={15} />,
+  },
+  {
+    id: 'minimax',
+    name: 'MiniMax',
+    vendor: 'MiniMax',
+    tag: 'AUDIO',
+    icon: <Minimax.Color size={15} />,
+  },
+  {
+    id: 'grok',
+    name: 'Grok 3',
+    vendor: 'xAI',
+    tag: 'CHAT',
+    icon: <Grok size={15} />,
+  },
+]
+
+const MARQUEE_ROW_TWO: MarqueeProvider[] = [
+  {
+    id: 'meta',
+    name: 'Llama 4',
+    vendor: 'Meta',
+    tag: 'OPEN',
+    icon: <Meta.Color size={15} />,
+  },
+  {
+    id: 'mistral',
+    name: 'Mistral Large',
+    vendor: 'Mistral',
+    tag: 'CHAT',
+    icon: <Mistral.Color size={15} />,
+  },
+  {
+    id: 'cohere',
+    name: 'Command R+',
+    vendor: 'Cohere',
+    tag: 'EMBED',
+    icon: <Cohere.Color size={15} />,
+  },
+  {
+    id: 'perplexity',
+    name: 'Sonar Pro',
+    vendor: 'Perplexity',
+    tag: 'SEARCH',
+    icon: <Perplexity.Color size={15} />,
+  },
+  {
+    id: 'midjourney',
+    name: 'Midjourney',
+    vendor: 'MJ',
+    tag: 'IMG',
+    icon: <Midjourney size={15} />,
+  },
+  {
+    id: 'flux',
+    name: 'FLUX Pro',
+    vendor: 'BFL',
+    tag: 'IMG',
+    icon: <Flux size={15} />,
+  },
+  {
+    id: 'suno',
+    name: 'Suno',
+    vendor: 'Suno',
+    tag: 'MUSIC',
+    icon: <Suno size={15} />,
+  },
+  {
+    id: 'vertex',
+    name: 'Vertex AI',
+    vendor: 'GCP',
+    tag: 'CLOUD',
+    icon: <VertexAI.Color size={15} />,
+  },
+  {
+    id: 'bedrock',
+    name: 'Bedrock',
+    vendor: 'AWS',
+    tag: 'CLOUD',
+    icon: <Bedrock.Color size={15} />,
+  },
+  {
+    id: 'volcengine',
+    name: 'Volcengine',
+    vendor: 'Ark',
+    tag: 'CLOUD',
+    icon: <Volcengine.Color size={15} />,
+  },
+]
+
+function MarqueeRow(props: { items: MarqueeProvider[]; reverse?: boolean }) {
+  return (
+    <div className='cyj-marquee fade-x overflow-hidden py-1.5'>
+      <div
+        className={
+          props.reverse
+            ? 'cyj-marquee-track cyj-marquee-track-reverse gap-3 pr-3'
+            : 'cyj-marquee-track gap-3 pr-3'
+        }
+      >
+        {(['first', 'second'] as const).map((pass) =>
+          props.items.map((provider) => (
+            <Link
+              key={`${pass}-${provider.id}`}
+              to='/pricing'
+              className='group border-border/80 bg-card/80 text-foreground/90 hover:border-brand/55 hover:bg-brand-soft/45 hover:text-foreground inline-flex shrink-0 items-center gap-2 rounded-full border px-4 py-1.5 text-xs font-medium backdrop-blur-xs transition-all duration-200'
+            >
+              <span className='flex size-4 shrink-0 items-center justify-center'>
+                {provider.icon}
+              </span>
+              <span className='font-semibold whitespace-nowrap'>
+                {provider.name}
+              </span>
+              <span className='text-muted-foreground/75 text-[11px] whitespace-nowrap'>
+                {provider.vendor}
+              </span>
+              <span className='border-border/70 bg-panel/80 text-primary rounded-full border px-1.5 py-0.2 font-mono text-[9.5px] font-semibold tracking-wider uppercase'>
+                {provider.tag}
+              </span>
+            </Link>
+          ))
+        )}
+      </div>
+    </div>
+  )
 }
 
 export function Stats(_props: StatsProps) {
-  const { t } = useTranslation()
+  const containerRef = useRef<HTMLDivElement>(null)
+  const prefersReducedMotion = useReducedMotion()
 
-  const stats: StatItem[] = [
-    { end: 50, suffix: '+', label: t('upstream services integrated') },
-    { end: 100, suffix: '+', label: t('model billing support') },
-    { end: 50, suffix: '+', label: t('compatible API routes') },
-    { end: 10, suffix: '+', label: t('scheduling controls') },
-  ]
+  const { scrollYProgress } = useScroll({
+    target: containerRef,
+    offset: ['start end', 'end start'],
+  })
+  const smooth = useSpring(scrollYProgress, { stiffness: 120, damping: 24 })
+  const rowOneX = useTransform(smooth, [0, 1], [28, -28])
+  const rowTwoX = useTransform(smooth, [0, 1], [-28, 28])
 
   return (
-    <div className='border-border/40 bg-muted/10 relative z-10 border-y'>
-      <div className='mx-auto max-w-6xl px-6 py-10 md:py-12'>
-        <div className='grid grid-cols-2 gap-8 md:grid-cols-4 md:gap-12'>
-          {stats.map((s) => (
-            <div
-              key={s.label}
-              className='flex flex-col items-center text-center'
-            >
-              <span className='text-2xl font-bold tracking-tight md:text-3xl'>
-                <Counter end={s.end} suffix={s.suffix} decimals={s.decimals} />
-              </span>
-              <span className='text-muted-foreground mt-1.5 text-xs'>
-                {s.label}
-              </span>
-            </div>
-          ))}
-        </div>
+    <div
+      ref={containerRef}
+      className='border-border/70 bg-background/90 relative z-10 overflow-hidden border-y py-5'
+    >
+      <div className='space-y-2'>
+        <motion.div style={prefersReducedMotion ? undefined : { x: rowOneX }}>
+          <MarqueeRow items={MARQUEE_ROW_ONE} />
+        </motion.div>
+        <motion.div style={prefersReducedMotion ? undefined : { x: rowTwoX }}>
+          <MarqueeRow items={MARQUEE_ROW_TWO} reverse />
+        </motion.div>
       </div>
     </div>
   )

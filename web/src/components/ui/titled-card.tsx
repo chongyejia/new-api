@@ -45,61 +45,57 @@ type TitledCardProps = {
   descriptionClassName?: string
 }
 
-export function TitledCard({
-  title,
-  description,
-  icon,
-  action,
-  children,
-  disableHoverEffect,
-  className,
-  headerClassName,
-  contentClassName,
-  iconClassName,
-  iconTone,
-  titleClassName,
-  descriptionClassName,
-}: TitledCardProps) {
+export function TitledCard(props: TitledCardProps) {
   return (
     <Card
-      data-card-hover={disableHoverEffect ? 'false' : undefined}
-      className={cn('gap-0 overflow-hidden py-0', className)}
+      data-card-hover={props.disableHoverEffect ? 'false' : undefined}
+      className={cn(
+        'cyj-surface-card gap-0 overflow-hidden rounded-2xl py-0',
+        props.className
+      )}
     >
       <CardHeader
-        className={cn('border-b p-3 !pb-3 sm:p-5 sm:!pb-5', headerClassName)}
+        className={cn(
+          'border-border/75 bg-panel/35 border-b p-3 !pb-3 sm:p-5 sm:!pb-5',
+          props.headerClassName
+        )}
       >
         <div className='flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between'>
           <div className='flex min-w-0 items-center gap-3'>
-            {icon != null && (
-              <IconBadge size='title' tone={iconTone} className={iconClassName}>
-                {icon}
+            {props.icon != null && (
+              <IconBadge
+                size='title'
+                tone={props.iconTone}
+                className={props.iconClassName}
+              >
+                {props.icon}
               </IconBadge>
             )}
             <div className='min-w-0'>
               <CardTitle
                 className={cn(
                   'text-lg tracking-tight sm:text-xl',
-                  titleClassName
+                  props.titleClassName
                 )}
               >
-                {title}
+                {props.title}
               </CardTitle>
-              {description != null && (
+              {props.description != null && (
                 <CardDescription
-                  className={cn('text-xs sm:text-sm', descriptionClassName)}
+                  className={cn('text-xs sm:text-sm', props.descriptionClassName)}
                 >
-                  {description}
+                  {props.description}
                 </CardDescription>
               )}
             </div>
           </div>
-          {action != null && (
-            <div className='w-full shrink-0 sm:w-auto'>{action}</div>
+          {props.action != null && (
+            <div className='w-full shrink-0 sm:w-auto'>{props.action}</div>
           )}
         </div>
       </CardHeader>
-      <CardContent className={cn('p-3 sm:p-5', contentClassName)}>
-        {children}
+      <CardContent className={cn('p-3 sm:p-5', props.contentClassName)}>
+        {props.children}
       </CardContent>
     </Card>
   )

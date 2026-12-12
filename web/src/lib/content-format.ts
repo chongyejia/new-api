@@ -25,8 +25,12 @@ export function isHttpUrl(value: string): boolean {
   }
 }
 
+const HTML_TAG_RE =
+  /<!doctype\s+html|<\/?(?:html|head|body|style|script|main|section|article|header|footer|nav|aside|div|span|p|a|h[1-6]|ul|ol|li|table|thead|tbody|tr|th|td|img|iframe|form|button|input|blockquote|pre|code|br|hr|figure|figcaption|details|summary|svg)(?=[\s/>])/i
+
 export function isLikelyHtml(value: string): boolean {
-  return /<!doctype html|<html[\s>]|<head[\s>]|<body[\s>]|<style[\s>]|<script[\s>]|<\/?[a-z][\s\S]*>/i.test(
-    value
-  )
+  const withoutCode = value
+    .replaceAll(/```[\s\S]*?```/g, '')
+    .replaceAll(/`[^`\n]+`/g, '')
+  return HTML_TAG_RE.test(withoutCode)
 }

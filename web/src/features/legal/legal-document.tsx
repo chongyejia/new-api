@@ -17,7 +17,8 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { useQuery } from '@tanstack/react-query'
-import { FileWarning } from 'lucide-react'
+import { Link } from '@tanstack/react-router'
+import { ArrowLeft, ExternalLink, FileText, FileWarning } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { PublicLayout } from '@/components/layout'
@@ -36,20 +37,16 @@ type LegalDocumentProps = {
   emptyMessage: string
 }
 
-export function LegalDocument({
-  title,
-  queryKey,
-  fetchDocument,
-  emptyMessage,
-}: LegalDocumentProps) {
+export function LegalDocument(props: LegalDocumentProps) {
   const { t } = useTranslation()
   const { data, isLoading } = useQuery({
-    queryKey: [queryKey],
-    queryFn: fetchDocument,
+    queryKey: [props.queryKey],
+    queryFn: props.fetchDocument,
     staleTime: 10 * 60 * 1000,
   })
 
-  const rawContent = data?.data?.trim() ?? ''
+  const rawContent =
+    typeof data?.data === 'string' ? data.data.trim() : ''
   const hasContent = rawContent.length > 0
   const isUrl = hasContent && isHttpUrl(rawContent)
   const contentIsHtml = hasContent && isLikelyHtml(rawContent)
@@ -71,20 +68,38 @@ export function LegalDocument({
   if (!success || !hasContent) {
     return (
       <PublicLayout>
-        <div className='mx-auto max-w-2xl py-12'>
-          <Card className='border-dashed'>
-            <CardHeader className='flex flex-row items-center gap-4'>
-              <div className='bg-muted rounded-lg p-2'>
-                <FileWarning className='text-muted-foreground h-5 w-5' />
-              </div>
-              <div className='space-y-1'>
-                <CardTitle className='text-lg font-semibold'>{title}</CardTitle>
-                <p className='text-muted-foreground text-sm'>
-                  {data?.message || emptyMessage}
-                </p>
-              </div>
-            </CardHeader>
-          </Card>
+        <div className='relative py-12 sm:py-16'>
+          <div
+            aria-hidden='true'
+            className='cyj-aurora-subpage pointer-events-none absolute inset-x-0 top-0 -z-10 h-64'
+          />
+          <div className='mx-auto max-w-2xl space-y-5'>
+            <Link
+              to='/'
+              className='text-muted-foreground hover:text-primary inline-flex items-center gap-1.5 text-xs font-medium transition-colors'
+            >
+              <ArrowLeft className='size-3.5' aria-hidden='true' />
+              <span>{t('Back to Home')}</span>
+            </Link>
+            <Card
+              data-card-hover='false'
+              className='cyj-surface-card rounded-2xl border-dashed'
+            >
+              <CardHeader className='flex flex-row items-center gap-4 p-6 sm:p-8'>
+                <div className='border-brand-border bg-brand-soft text-primary flex size-11 shrink-0 items-center justify-center rounded-xl border'>
+                  <FileWarning className='size-5' />
+                </div>
+                <div className='space-y-1'>
+                  <CardTitle className='text-lg font-semibold'>
+                    {props.title}
+                  </CardTitle>
+                  <p className='text-muted-foreground text-sm leading-relaxed'>
+                    {data?.message || props.emptyMessage}
+                  </p>
+                </div>
+              </CardHeader>
+            </Card>
+          </div>
         </div>
       </PublicLayout>
     )
@@ -93,30 +108,53 @@ export function LegalDocument({
   if (isUrl) {
     return (
       <PublicLayout>
-        <div className='mx-auto max-w-2xl py-12'>
-          <Card>
-            <CardHeader>
-              <CardTitle>{title}</CardTitle>
-            </CardHeader>
-            <CardContent className='space-y-4'>
-              <p className='text-muted-foreground text-sm'>
-                {t(
-                  'The administrator configured an external link for this document.'
-                )}
-              </p>
-              <Button
-                render={
-                  <a
-                    href={rawContent}
-                    target='_blank'
-                    rel='noopener noreferrer'
-                  />
-                }
-              >
-                {t('View document')}
-              </Button>
-            </CardContent>
-          </Card>
+        <div className='relative py-12 sm:py-16'>
+          <div
+            aria-hidden='true'
+            className='cyj-aurora-subpage pointer-events-none absolute inset-x-0 top-0 -z-10 h-64'
+          />
+          <div className='mx-auto max-w-2xl space-y-5'>
+            <Link
+              to='/'
+              className='text-muted-foreground hover:text-primary inline-flex items-center gap-1.5 text-xs font-medium transition-colors'
+            >
+              <ArrowLeft className='size-3.5' aria-hidden='true' />
+              <span>{t('Back to Home')}</span>
+            </Link>
+            <Card
+              data-card-hover='false'
+              className='cyj-surface-card rounded-2xl'
+            >
+              <CardHeader className='flex flex-row items-center gap-3.5'>
+                <div className='border-brand-border bg-brand-soft text-primary flex size-10 shrink-0 items-center justify-center rounded-xl border'>
+                  <FileText className='size-4.5' />
+                </div>
+                <CardTitle className='text-xl font-semibold tracking-tight'>
+                  {props.title}
+                </CardTitle>
+              </CardHeader>
+              <CardContent className='space-y-4'>
+                <p className='text-muted-foreground text-sm leading-relaxed'>
+                  {t(
+                    'The administrator configured an external link for this document.'
+                  )}
+                </p>
+                <Button
+                  className='cyj-cta-glow gap-1.5'
+                  render={
+                    <a
+                      href={rawContent}
+                      target='_blank'
+                      rel='noopener noreferrer'
+                    />
+                  }
+                >
+                  <span>{t('View document')}</span>
+                  <ExternalLink className='size-3.5' aria-hidden='true' />
+                </Button>
+              </CardContent>
+            </Card>
+          </div>
         </div>
       </PublicLayout>
     )
@@ -127,16 +165,37 @@ export function LegalDocument({
       {contentIsHtml ? (
         <RichContent mode='html' htmlVariant='isolated' content={rawContent} />
       ) : (
-        <div className='mx-auto max-w-4xl space-y-6 py-12'>
-          <div className='space-y-2'>
-            <h1 className='text-3xl font-semibold tracking-tight'>{title}</h1>
-          </div>
-
-          <RichContent
-            mode='markdown'
-            content={rawContent}
-            className='prose-neutral dark:prose-invert max-w-none'
+        <div className='relative py-10 sm:py-14'>
+          <div
+            aria-hidden='true'
+            className='cyj-aurora-subpage pointer-events-none absolute inset-x-0 top-0 -z-10 h-72'
           />
+          <div className='mx-auto max-w-4xl space-y-5'>
+            <Link
+              to='/'
+              className='text-muted-foreground hover:text-primary inline-flex items-center gap-1.5 text-xs font-medium transition-colors'
+            >
+              <ArrowLeft className='size-3.5' aria-hidden='true' />
+              <span>{t('Back to Home')}</span>
+            </Link>
+
+            <article className='cyj-surface-card rounded-2xl p-6 sm:p-10'>
+              <header className='border-border/70 mb-8 flex items-center gap-3.5 border-b pb-6'>
+                <div className='border-brand-border bg-brand-soft text-primary flex size-10 shrink-0 items-center justify-center rounded-xl border'>
+                  <FileText className='size-5' aria-hidden='true' />
+                </div>
+                <h1 className='text-2xl font-bold tracking-tight sm:text-3xl'>
+                  {props.title}
+                </h1>
+              </header>
+
+              <RichContent
+                mode='markdown'
+                content={rawContent}
+                className='prose-neutral dark:prose-invert max-w-none'
+              />
+            </article>
+          </div>
         </div>
       )}
     </PublicLayout>

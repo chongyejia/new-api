@@ -78,10 +78,18 @@ export function GeneralError({
     : t('Please try again later.')
 
   return (
-    <div className={cn('h-svh w-full', className)}>
-      <div className='m-auto flex h-full w-full flex-col items-center justify-center gap-2'>
+    <div className={cn('bg-background relative h-svh w-full overflow-hidden', className)}>
+      {!minimal && (
+        <div
+          aria-hidden='true'
+          className='cyj-aurora-subpage pointer-events-none absolute inset-x-0 top-0 h-[420px]'
+        />
+      )}
+      <div className='relative z-10 m-auto flex h-full w-full flex-col items-center justify-center gap-2 px-4'>
         {!minimal && status !== undefined && (
-          <h1 className='text-[7rem] leading-tight font-bold'>{status}</h1>
+          <h1 className='cyj-hero-sheen bg-clip-text font-mono text-[6.5rem] leading-tight font-bold tracking-tight text-transparent'>
+            {status}
+          </h1>
         )}
         <span className='font-medium'>{title}</span>
         <p className='text-muted-foreground text-center'>

@@ -27,7 +27,7 @@ const iconBadgeVariants = cva(
     variants: {
       tone: {
         neutral: 'bg-muted text-muted-foreground',
-        primary: 'bg-primary/10 text-primary',
+        primary: 'border border-brand-border bg-brand-soft text-primary',
         success: 'bg-success/10 text-success',
         warning: 'bg-warning/10 text-warning',
         info: 'bg-info/10 text-info',

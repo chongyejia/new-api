@@ -16,228 +16,474 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { CherryStudio } from '@lobehub/icons'
+import { useCallback, useEffect, useRef, type PointerEvent, type ReactNode } from 'react'
+import { Claude, DeepSeek, Gemini, Kimi, OpenAI, Qwen } from '@lobehub/icons'
 import { Link } from '@tanstack/react-router'
 import { ArrowRight, BookOpen } from 'lucide-react'
+import {
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform,
+} from 'motion/react'
 import { useTranslation } from 'react-i18next'
 
+import { CopyButton } from '@/components/copy-button'
 import { Button } from '@/components/ui/button'
 import { useStatus } from '@/hooks/use-status'
+import { cn } from '@/lib/utils'
 
-import { HeroTerminalDemo } from '../hero-terminal-demo'
+import { HeroParticleCanvas } from '../hero-particle-canvas'
 
 interface HeroProps {
   className?: string
   isAuthenticated?: boolean
 }
 
-// Stylized three-dots indicator representing "More"
-const MoreIcon = () => (
-  <svg
-    className='text-muted-foreground/60 group-hover:text-foreground size-6 shrink-0 transition-colors'
-    viewBox='0 0 24 24'
-    fill='none'
-    xmlns='http://www.w3.org/2000/svg'
-  >
-    <circle cx='6' cy='12' r='2' fill='currentColor' />
-    <circle cx='12' cy='12' r='2' fill='currentColor' />
-    <circle cx='18' cy='12' r='2' fill='currentColor' />
-  </svg>
-)
+interface CounterProps {
+  end: number
+  suffix?: string
+  duration?: number
+}
+
+function HeroMetricCounter(props: CounterProps) {
+  const { end, suffix = '', duration = 1500 } = props
+  const ref = useRef<HTMLSpanElement>(null)
+  const startedRef = useRef(false)
+
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
+    if (mq.matches) {
+      el.textContent = `${end.toLocaleString()}${suffix}`
+      return
+    }
+
+    if (startedRef.current) return
+    startedRef.current = true
+    const start = performance.now()
+    let rafId = 0
+    const step = (now: number) => {
+      const progress = Math.min((now - start) / duration, 1)
+      const eased = 1 - Math.pow(1 - progress, 3)
+      el.textContent = `${Math.round(eased * end).toLocaleString()}${suffix}`
+      if (progress < 1) {
+        rafId = requestAnimationFrame(step)
+      }
+    }
+    rafId = requestAnimationFrame(step)
+    return () => cancelAnimationFrame(rafId)
+  }, [duration, end, suffix])
+
+  return (
+    <span ref={ref} className='tabular-nums'>
+      0{suffix}
+    </span>
+  )
+}
+
+interface FloatingModelPill {
+  id: string
+  model: string
+  meta: string
+  icon: ReactNode
+  positionClass: string
+  depth: 'near' | 'mid' | 'far'
+  floatClass: string
+}
+
+const FLOATING_MODELS: FloatingModelPill[] = [
+  {
+    id: 'deepseek',
+    model: 'deepseek-v3.2',
+    meta: 'SSE · reasoning',
+    icon: <DeepSeek.Color size={16} />,
+    positionClass: 'top-[28%] left-[4%] hidden lg:flex',
+    depth: 'near',
+    floatClass: 'cyj-float-a',
+  },
+  {
+    id: 'claude',
+    model: 'claude-sonnet-4-5',
+    meta: '/v1/messages',
+    icon: <Claude.Color size={16} />,
+    positionClass: 'top-[26%] right-[4%] hidden lg:flex',
+    depth: 'near',
+    floatClass: 'cyj-float-b',
+  },
+  {
+    id: 'gpt',
+    model: 'gpt-4.1',
+    meta: '/v1/responses',
+    icon: <OpenAI size={15} />,
+    positionClass: 'top-[14%] left-[21%] hidden xl:flex',
+    depth: 'mid',
+    floatClass: 'cyj-float-c',
+  },
+  {
+    id: 'gemini',
+    model: 'gemini-2.5-pro',
+    meta: 'multimodal',
+    icon: <Gemini.Color size={15} />,
+    positionClass: 'top-[15%] right-[20%] hidden xl:flex',
+    depth: 'mid',
+    floatClass: 'cyj-float-a',
+  },
+  {
+    id: 'qwen',
+    model: 'qwen3-max',
+    meta: 'chat · tool',
+    icon: <Qwen.Color size={15} />,
+    positionClass: 'bottom-[24%] left-[10%] hidden xl:flex',
+    depth: 'far',
+    floatClass: 'cyj-float-b',
+  },
+  {
+    id: 'kimi',
+    model: 'kimi-k2',
+    meta: 'long-context',
+    icon: <Kimi.Color size={15} />,
+    positionClass: 'bottom-[23%] right-[10%] hidden xl:flex',
+    depth: 'far',
+    floatClass: 'cyj-float-c',
+  },
+]
+
+function resolveGatewayBaseUrl(serverAddress?: string): string {
+  const raw =
+    serverAddress?.trim() ||
+    (typeof window !== 'undefined' ? window.location.origin : '')
+  if (!raw) return '/v1'
+  return `${raw.replace(/\/+$/, '')}/v1`
+}
 
 export function Hero(props: HeroProps) {
   const { t } = useTranslation()
   const { status } = useStatus()
+  const prefersReducedMotion = useReducedMotion()
+  const sectionRef = useRef<HTMLElement>(null)
+
   const docsUrl =
     (status?.docs_link as string | undefined) || 'https://docs.newapi.pro'
+  const apiBaseUrl = resolveGatewayBaseUrl(
+    status?.server_address as string | undefined
+  )
+
+  // Scroll-linked multi-layer parallax transforms
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start start', 'end start'],
+  })
+  const smoothScroll = useSpring(scrollYProgress, {
+    stiffness: 140,
+    damping: 26,
+    mass: 0.4,
+  })
+
+  const ringY = useTransform(smoothScroll, [0, 1], [0, -110])
+  const ringRotate = useTransform(smoothScroll, [0, 1], [0, 28])
+  const innerRingY = useTransform(smoothScroll, [0, 1], [0, -64])
+  const heroContentY = useTransform(smoothScroll, [0, 1], [0, -44])
+  const heroContentOpacity = useTransform(smoothScroll, [0, 0.85], [1, 0.3])
+
+  const nearScrollY = useTransform(smoothScroll, [0, 1], [0, -135])
+  const midScrollY = useTransform(smoothScroll, [0, 1], [0, -80])
+  const farScrollY = useTransform(smoothScroll, [0, 1], [0, -36])
+
+  // Subtle pointer depth parallax across foreground / mid / far floating cards
+  const pointerX = useMotionValue(0)
+  const pointerY = useMotionValue(0)
+  const smoothPointerX = useSpring(pointerX, { stiffness: 90, damping: 20 })
+  const smoothPointerY = useSpring(pointerY, { stiffness: 90, damping: 20 })
+
+  const nearPointerX = useTransform(smoothPointerX, [-1, 1], [-18, 18])
+  const nearPointerY = useTransform(smoothPointerY, [-1, 1], [-14, 14])
+  const midPointerX = useTransform(smoothPointerX, [-1, 1], [-10, 10])
+  const midPointerY = useTransform(smoothPointerY, [-1, 1], [-8, 8])
+  const farPointerX = useTransform(smoothPointerX, [-1, 1], [-5, 5])
+  const farPointerY = useTransform(smoothPointerY, [-1, 1], [-4, 4])
+
+  const handleHeroPointerMove = useCallback(
+    (event: PointerEvent<HTMLElement>) => {
+      if (prefersReducedMotion) return
+      const rect = event.currentTarget.getBoundingClientRect()
+      const nx = ((event.clientX - rect.left) / rect.width) * 2 - 1
+      const ny = ((event.clientY - rect.top) / rect.height) * 2 - 1
+      pointerX.set(nx)
+      pointerY.set(ny)
+    },
+    [pointerX, pointerY, prefersReducedMotion]
+  )
+
+  const handleHeroPointerLeave = useCallback(() => {
+    pointerX.set(0)
+    pointerY.set(0)
+  }, [pointerX, pointerY])
+
+  const stats = [
+    { end: 50, suffix: '+', label: t('upstream services integrated') },
+    { end: 100, suffix: '+', label: t('model billing support') },
+    { end: 50, suffix: '+', label: t('compatible API routes') },
+    { end: 10, suffix: '+', label: t('scheduling controls') },
+  ]
 
   const renderDocsButton = () => {
     const isExternal = docsUrl.startsWith('http')
     if (isExternal) {
       return (
         <Button
-          variant='outline'
-          className='group border-border/50 hover:border-border hover:bg-muted/50 inline-flex h-11 items-center gap-1.5 rounded-lg px-5 text-sm font-medium'
+          variant='ghost'
+          className='text-muted-foreground hover:text-primary inline-flex h-11 items-center gap-1.5 rounded-[13px] px-4 text-sm font-medium'
           render={
             <a href={docsUrl} target='_blank' rel='noopener noreferrer' />
           }
         >
-          <BookOpen className='text-muted-foreground/80 group-hover:text-foreground size-4 transition-colors duration-200' />
+          <BookOpen className='size-4' />
           <span>{t('Docs')}</span>
         </Button>
       )
     }
     return (
       <Button
-        variant='outline'
-        className='group border-border/50 hover:border-border hover:bg-muted/50 inline-flex h-11 items-center gap-1.5 rounded-lg px-5 text-sm font-medium'
+        variant='ghost'
+        className='text-muted-foreground hover:text-primary inline-flex h-11 items-center gap-1.5 rounded-[13px] px-4 text-sm font-medium'
         render={<Link to={docsUrl} />}
       >
-        <BookOpen className='text-muted-foreground/80 group-hover:text-foreground size-4 transition-colors duration-200' />
+        <BookOpen className='size-4' />
         <span>{t('Docs')}</span>
       </Button>
     )
   }
 
   return (
-    <section className='relative z-10 overflow-hidden px-6 pt-24 pb-16 md:pt-32 md:pb-24 lg:pt-36 lg:pb-28'>
-      {/* Radial gradient background */}
+    <section
+      ref={sectionRef}
+      onPointerMove={handleHeroPointerMove}
+      onPointerLeave={handleHeroPointerLeave}
+      className={cn(
+        'relative z-10 flex min-h-[min(860px,100svh)] flex-col justify-between overflow-hidden px-6 pt-28 pb-0 md:pt-32',
+        props.className
+      )}
+    >
+      {/* Layer 0: Neural particle constellation canvas */}
+      <HeroParticleCanvas />
+
+      {/* Chongyejia Gold × LoopToken ambient aurora */}
       <div
-        aria-hidden
-        className='pointer-events-none absolute inset-0 -z-10 opacity-25 dark:opacity-[0.12]'
-        style={{
-          background: [
-            'radial-gradient(ellipse 60% 50% at 20% 20%, oklch(0.72 0.18 250 / 80%) 0%, transparent 70%)',
-            'radial-gradient(ellipse 50% 40% at 80% 15%, oklch(0.65 0.15 200 / 60%) 0%, transparent 70%)',
-            'radial-gradient(ellipse 40% 35% at 40% 80%, oklch(0.70 0.12 280 / 40%) 0%, transparent 70%)',
-          ].join(', '),
-        }}
+        aria-hidden='true'
+        className='cyj-aurora-hero pointer-events-none absolute inset-0 -z-10'
       />
-      {/* Grid pattern */}
+
+      {/* Hairline technical grid */}
       <div
-        aria-hidden
-        className='absolute inset-0 -z-10 bg-[linear-gradient(to_right,var(--border)_1px,transparent_1px),linear-gradient(to_bottom,var(--border)_1px,transparent_1px)] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_30%,black_20%,transparent_100%)] bg-[size:4rem_4rem] opacity-[0.08]'
+        aria-hidden='true'
+        className='absolute inset-0 -z-10 bg-[linear-gradient(to_right,var(--border)_1px,transparent_1px),linear-gradient(to_bottom,var(--border)_1px,transparent_1px)] [mask-image:radial-gradient(ellipse_62%_56%_at_50%_40%,black_18%,transparent_100%)] bg-[size:4rem_4rem] opacity-30 dark:opacity-20'
       />
 
-      <div className='mx-auto grid max-w-6xl grid-cols-1 items-start gap-12 lg:grid-cols-12 lg:gap-8'>
-        {/* Left Column: Title, description, action buttons and application support */}
-        <div className='flex flex-col items-start text-left lg:col-span-6'>
-          {/* Top Pill Badge */}
-          <div
-            className='landing-animate-fade-up mb-5 inline-flex items-center gap-1.5 rounded-full border border-blue-500/20 bg-blue-500/5 px-3 py-1.5 text-[11px] font-medium text-blue-600 opacity-0 shadow-xs dark:border-blue-400/20 dark:bg-blue-400/5 dark:text-blue-400'
-            style={{ animationDelay: '0ms' }}
-          >
-            <span className='relative flex size-1.5'>
-              <span className='absolute inline-flex h-full w-full animate-ping rounded-full bg-blue-400 opacity-75' />
-              <span className='relative inline-flex size-1.5 rounded-full bg-blue-500 dark:bg-blue-400' />
-            </span>
-            <span>{t('AI Application Infrastructure Foundation')}</span>
-          </div>
+      {/* Layer 1: Scroll-parallax giant luminous orbital horizon rings */}
+      <motion.div
+        aria-hidden='true'
+        style={
+          prefersReducedMotion ? undefined : { y: ringY, rotate: ringRotate }
+        }
+        className='cyj-orbital-ring pointer-events-none absolute top-[46%] left-1/2 -z-10 size-[880px] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-55 dark:opacity-75'
+      />
+      <motion.div
+        aria-hidden='true'
+        style={prefersReducedMotion ? undefined : { y: innerRingY }}
+        className='pointer-events-none absolute top-[46%] left-1/2 -z-10 size-[600px] -translate-x-1/2 -translate-y-1/2 opacity-50 dark:opacity-70'
+      >
+        <div className='cyj-orbit-spin-reverse border-brand/25 relative size-full rounded-full border border-dashed'>
+          <span className='bg-brand absolute -top-1 left-1/2 size-2.5 -translate-x-1/2 rounded-full shadow-[0_0_14px_rgb(255_191_0_/_0.95)]' />
+          <span className='bg-chart-2 absolute -bottom-1 left-1/2 size-1.5 -translate-x-1/2 rounded-full shadow-[0_0_10px_rgb(255_154_20_/_0.85)]' />
+        </div>
+      </motion.div>
 
-          <h1
-            className='landing-animate-fade-up text-[clamp(2.25rem,4.5vw,3.25rem)] leading-[1.15] font-bold tracking-tight'
-            style={{ animationDelay: '60ms' }}
-          >
-            {t('Unified API Gateway for')}
-            <br />
-            <span className='bg-gradient-to-r from-blue-400 via-violet-400 to-purple-500 bg-clip-text text-transparent'>
-              {t('Vast Range of AI Models')}
-            </span>
-          </h1>
-          <p
-            className='landing-animate-fade-up text-muted-foreground/80 mt-5 max-w-xl text-base leading-relaxed opacity-0 md:text-[15px]'
-            style={{ animationDelay: '120ms' }}
-          >
-            {t(
-              'Access a vast selection of models via a standard, unified API protocol. Power AI applications, manage digital assets, and connect the Future.'
+      {/* Layer 2: Multi-depth scroll + pointer parallax floating model pills */}
+      {FLOATING_MODELS.map((chip) => {
+        let scrollYLayer = nearScrollY
+        let pointerXLayer = nearPointerX
+        let pointerYLayer = nearPointerY
+        let depthClass = 'border-border/80 bg-card/85 opacity-95 shadow-sm'
+
+        if (chip.depth === 'mid') {
+          scrollYLayer = midScrollY
+          pointerXLayer = midPointerX
+          pointerYLayer = midPointerY
+          depthClass = 'border-border/70 bg-card/75 opacity-80'
+        } else if (chip.depth === 'far') {
+          scrollYLayer = farScrollY
+          pointerXLayer = farPointerX
+          pointerYLayer = farPointerY
+          depthClass = 'border-border/60 bg-card/60 opacity-65 blur-[0.4px]'
+        }
+
+        return (
+          <motion.div
+            key={chip.id}
+            aria-hidden='true'
+            style={
+              prefersReducedMotion
+                ? undefined
+                : { y: scrollYLayer, x: pointerXLayer }
+            }
+            className={cn(
+              'pointer-events-none absolute z-0',
+              chip.positionClass
             )}
-          </p>
-
-          <div
-            className='landing-animate-fade-up mt-8 flex flex-wrap items-center gap-3 opacity-0'
-            style={{ animationDelay: '180ms' }}
           >
-            {props.isAuthenticated ? (
-              <>
-                <Button
-                  className='group h-11 rounded-lg px-5 text-sm font-medium'
-                  render={<Link to='/dashboard' />}
-                >
-                  {t('Go to Dashboard')}
-                  <ArrowRight className='ml-1.5 size-4 transition-transform duration-200 group-hover:translate-x-0.5' />
-                </Button>
-                {renderDocsButton()}
-              </>
-            ) : (
-              <>
-                <Button
-                  className='group h-11 rounded-lg px-5 text-sm font-medium'
-                  render={<Link to='/sign-up' />}
-                >
-                  {t('Get Started')}
-                  <ArrowRight className='ml-1.5 size-4 transition-transform duration-200 group-hover:translate-x-0.5' />
-                </Button>
-                <Button
-                  variant='outline'
-                  className='border-border/50 hover:border-border hover:bg-muted/50 h-11 rounded-lg px-5 text-sm font-medium'
-                  render={<Link to='/pricing' />}
-                >
-                  {t('View Pricing')}
-                </Button>
-                {renderDocsButton()}
-              </>
-            )}
-          </div>
-
-          {/* Supported Apps (参考图二样式，进行卡片化和信息扩充设计，增加视觉高度) */}
-          <div
-            className='landing-animate-fade-up mt-10 w-full max-w-xl opacity-0'
-            style={{ animationDelay: '240ms' }}
-          >
-            <div className='mb-4 flex flex-col gap-1'>
-              <span className='text-muted-foreground/50 text-[10px] font-bold tracking-[0.15em] uppercase'>
-                {t('Supported Applications')}
+            <motion.div
+              style={prefersReducedMotion ? undefined : { y: pointerYLayer }}
+              className={cn(
+                'flex items-center gap-2 rounded-full border px-3.5 py-1.5 font-mono text-xs backdrop-blur-md',
+                depthClass,
+                chip.floatClass
+              )}
+            >
+              <span className='flex size-4 shrink-0 items-center justify-center'>
+                {chip.icon}
               </span>
-              <p className='text-muted-foreground/60 text-xs leading-relaxed'>
-                {t(
-                  'Supports one-click configuration and perfectly adapts to NewAPI multi-protocol configuration.'
-                )}
-              </p>
-            </div>
-            <div className='flex flex-wrap items-center gap-3'>
-              {/* Cherry Studio */}
-              <a
-                href='https://cherry-ai.com'
-                target='_blank'
-                rel='noopener noreferrer'
-                className='group border-border/40 bg-muted/15 text-foreground/80 hover:border-border hover:bg-muted/30 hover:text-foreground flex items-center gap-3 rounded-full border px-5 py-2.5 text-sm font-medium shadow-[0_1px_2.5px_rgba(0,0,0,0.01)] backdrop-blur-xs transition-all duration-300 hover:scale-[1.02]'
-              >
-                <CherryStudio.Color size={24} className='shrink-0' />
-                <span>Cherry Studio</span>
-              </a>
+              <span className='text-foreground/90 font-medium'>
+                {chip.model}
+              </span>
+              <span className='text-muted-foreground/75 text-[11px]'>
+                · {chip.meta}
+              </span>
+            </motion.div>
+          </motion.div>
+        )
+      })}
 
-              {/* CC Switch */}
-              <a
-                href='https://ccswitch.io'
-                target='_blank'
-                rel='noopener noreferrer'
-                className='group border-border/40 bg-muted/15 text-foreground/80 hover:border-border hover:bg-muted/30 hover:text-foreground flex items-center gap-3 rounded-full border px-5 py-2.5 text-sm font-medium shadow-[0_1px_2.5px_rgba(0,0,0,0.01)] backdrop-blur-xs transition-all duration-300 hover:scale-[1.02]'
-              >
-                <img
-                  src='https://ccswitch.io/favicon.png'
-                  alt='CC Switch'
-                  className='size-6 shrink-0 rounded-md object-contain'
-                  onError={(e) => {
-                    // Fallback to a styled text avatar if the remote favicon fails to load in sandbox or local environments
-                    e.currentTarget.style.display = 'none'
-                    const fallback = e.currentTarget.nextSibling as HTMLElement
-                    if (fallback) fallback.style.display = 'flex'
-                  }}
-                />
-                <span
-                  style={{ display: 'none' }}
-                  className='size-6 shrink-0 items-center justify-center rounded-md bg-blue-500/10 text-[10px] font-bold text-blue-600 dark:bg-blue-400/10 dark:text-blue-400'
-                >
-                  CC
-                </span>
-                <span>CC Switch</span>
-              </a>
-
-              {/* "更多" */}
-              <div className='group border-border/40 bg-muted/15 text-foreground/55 hover:border-border hover:bg-muted/30 hover:text-foreground flex cursor-default items-center gap-2.5 rounded-full border px-5 py-2.5 text-sm font-medium shadow-[0_1px_2.5px_rgba(0,0,0,0.01)] backdrop-blur-xs transition-all duration-300 hover:scale-[1.02]'>
-                <MoreIcon />
-                <span>{t('More Apps')}</span>
-              </div>
-            </div>
-          </div>
+      {/* Layer 3: Centered high-impact commercial gateway hero core */}
+      <motion.div
+        style={
+          prefersReducedMotion
+            ? undefined
+            : { y: heroContentY, opacity: heroContentOpacity }
+        }
+        className='relative z-10 mx-auto my-auto flex max-w-4xl flex-col items-center py-12 text-center md:py-16'
+      >
+        {/* Live gateway status badge */}
+        <div
+          className='landing-animate-fade-up border-brand-border bg-brand-soft/85 text-primary mb-7 inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-xs font-medium opacity-0 backdrop-blur-md'
+          style={{ animationDelay: '0ms' }}
+        >
+          <span className='relative flex size-2'>
+            <span className='bg-success absolute inline-flex h-full w-full animate-ping rounded-full opacity-75' />
+            <span className='bg-success relative inline-flex size-2 rounded-full' />
+          </span>
+          <span>
+            {t('All systems operational · Unified multi-protocol gateway')}
+          </span>
         </div>
 
-        {/* Right Column: Hero Terminal API Demo */}
-        <div
-          className='landing-animate-fade-up flex w-full justify-center opacity-0 lg:col-span-6'
-          style={{ animationDelay: '320ms' }}
+        {/* Display headline */}
+        <h1
+          className='landing-animate-fade-up text-[clamp(2.45rem,6vw,4.6rem)] leading-[1.08] font-bold tracking-tight text-balance'
+          style={{ animationDelay: '60ms' }}
         >
-          <HeroTerminalDemo className='mt-8 lg:mt-0' />
+          <span>{t('Every Frontier Model,')}</span>{' '}
+          <span className='cyj-hero-sheen bg-clip-text text-transparent'>
+            {t('One Unified Key')}
+          </span>
+        </h1>
+
+        <p
+          className='landing-animate-fade-up text-muted-foreground mt-6 max-w-2xl text-base leading-relaxed opacity-0 md:text-lg'
+          style={{ animationDelay: '120ms' }}
+        >
+          {t(
+            'Connect flagship chat, coding, reasoning, image, and audio models through one reliable API gateway with transparent billing and instant failover.'
+          )}
+        </p>
+
+        {/* Flagship CTA group */}
+        <div
+          className='landing-animate-fade-up mt-9 flex flex-wrap items-center justify-center gap-3 opacity-0'
+          style={{ animationDelay: '180ms' }}
+        >
+          {props.isAuthenticated ? (
+            <>
+              <Button
+                className='cyj-cta-glow group h-12 rounded-[14px] px-7 text-sm font-semibold'
+                render={<Link to='/dashboard' />}
+              >
+                {t('Go to Dashboard')}
+                <ArrowRight className='ml-1.5 size-4 transition-transform duration-200 group-hover:translate-x-0.5' />
+              </Button>
+              <Button
+                variant='outline'
+                className='border-border bg-card/75 hover:border-brand/55 h-12 rounded-[14px] px-6 text-sm font-medium backdrop-blur-md'
+                render={<Link to='/pricing' />}
+              >
+                {t('Explore Models')}
+              </Button>
+              {renderDocsButton()}
+            </>
+          ) : (
+            <>
+              <Button
+                className='cyj-cta-glow group h-12 rounded-[14px] px-7 text-sm font-semibold'
+                render={<Link to='/sign-up' />}
+              >
+                {t('Get API Key')}
+                <ArrowRight className='ml-1.5 size-4 transition-transform duration-200 group-hover:translate-x-0.5' />
+              </Button>
+              <Button
+                variant='outline'
+                className='border-border bg-card/75 hover:border-brand/55 h-12 rounded-[14px] px-6 text-sm font-medium backdrop-blur-md'
+                render={<Link to='/pricing' />}
+              >
+                {t('Explore Models')}
+                <ArrowRight className='ml-1 size-3.5 opacity-70' />
+              </Button>
+              {renderDocsButton()}
+            </>
+          )}
+        </div>
+
+        {/* Centered LoopToken-style copyable base_url pill */}
+        <div
+          className='landing-animate-fade-up border-border/85 bg-panel/90 mt-6 inline-flex max-w-full items-center gap-2 rounded-xl border py-1.5 pr-1.5 pl-4 font-mono text-xs opacity-0 shadow-xs backdrop-blur-md'
+          style={{ animationDelay: '230ms' }}
+        >
+          <span className='text-muted-foreground shrink-0'>base_url =</span>
+          <code className='text-primary truncate'>
+            &quot;{apiBaseUrl}&quot;
+          </code>
+          <CopyButton
+            value={apiBaseUrl}
+            size='icon'
+            variant='ghost'
+            className='text-muted-foreground hover:text-primary size-7 rounded-md'
+            iconClassName='size-3.5'
+          />
+        </div>
+      </motion.div>
+
+      {/* Layer 4: Integrated bottom commercial KPI strip (LoopToken-style anchor) */}
+      <div className='border-border/75 bg-panel/55 relative z-10 -mx-6 border-t backdrop-blur-md'>
+        <div className='mx-auto max-w-6xl px-6'>
+          <div className='divide-border/70 grid grid-cols-2 md:grid-cols-4 md:divide-x'>
+            {stats.map((s) => (
+              <div
+                key={s.label}
+                className='flex flex-col items-start px-3 py-6 sm:px-6 md:py-7'
+              >
+                <span className='font-mono text-2xl font-bold tracking-tight tabular-nums sm:text-3xl md:text-4xl'>
+                  <HeroMetricCounter end={s.end} suffix='' />
+                  {s.suffix && <span className='text-primary'>{s.suffix}</span>}
+                </span>
+                <span className='text-muted-foreground mt-1.5 text-xs leading-relaxed sm:text-[13px]'>
+                  {s.label}
+                </span>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </section>

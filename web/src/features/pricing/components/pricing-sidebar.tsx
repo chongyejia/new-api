@@ -92,11 +92,16 @@ function FilterChip(props: {
   return (
     <Button
       type='button'
-      variant={props.active ? 'secondary' : 'outline'}
+      variant='outline'
       size='sm'
       onClick={props.onClick}
       aria-pressed={props.active}
-      className='h-auto max-w-full gap-1.5 px-2 py-1 text-xs'
+      className={cn(
+        'h-auto max-w-full gap-1.5 rounded-[9px] px-2.5 py-1.5 text-xs transition-colors',
+        props.active
+          ? 'border-brand-border bg-brand-soft text-primary hover:bg-brand-soft hover:border-brand font-semibold'
+          : 'border-border/80 bg-card/60 text-muted-foreground hover:border-brand/45 hover:text-foreground'
+      )}
       title={props.option.label}
     >
       {props.option.icon && (
@@ -106,9 +111,9 @@ function FilterChip(props: {
       {(props.option.suffix || props.option.count != null) && (
         <span
           className={cn(
-            'rounded-md px-1.5 py-0.5 text-[12px]',
+            'rounded-md px-1.5 py-0.5 font-mono text-[11px] tabular-nums',
             props.active
-              ? 'bg-background text-foreground'
+              ? 'bg-brand/25 text-primary'
               : 'bg-muted text-muted-foreground'
           )}
         >

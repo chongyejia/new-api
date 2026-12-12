@@ -72,15 +72,15 @@ export function RankingsHero(props: RankingsHeroProps) {
               className={cn(
                 'focus-visible:ring-ring/40 relative -mb-px rounded-sm px-3 py-2 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:outline-none',
                 isActive
-                  ? 'text-foreground'
+                  ? 'text-primary font-semibold'
                   : 'text-muted-foreground hover:text-foreground'
               )}
             >
               {t(p.labelKey)}
               <span
-                aria-hidden
+                aria-hidden='true'
                 className={cn(
-                  'bg-foreground absolute inset-x-3 -bottom-px h-[2px] rounded-full transition-opacity',
+                  'bg-brand absolute inset-x-3 -bottom-px h-[2.5px] rounded-full transition-opacity',
                   isActive ? 'opacity-100' : 'opacity-0'
                 )}
               />

@@ -20,7 +20,12 @@ For commercial licensing, please contact support@quantumnous.com
 
 @theme inline {
   --font-sans: var(--font-ui-sans);
-  --font-public-sans: 'Public Sans Variable', 'Public Sans', sans-serif;
+  --font-mono:
+    'JetBrains Mono', 'SF Mono', ui-monospace, SFMono-Regular, Menlo, Monaco,
+    Consolas, monospace;
+  --font-public-sans:
+    'Public Sans Variable', 'Public Sans', 'PingFang SC', 'Hiragino Sans GB',
+    'HarmonyOS Sans SC', 'Microsoft YaHei', sans-serif;
   /* Editorial serif token — the body face used by the `serif` font axis
    * and by presets that opt in (currently Anthropic). Lora carries only
    * Latin glyphs, so the stack walks through CJK serifs (Noto / Source Han
@@ -35,18 +40,25 @@ For commercial licensing, please contact support@quantumnous.com
     'NSimSun', '宋体', 'FangSong', '仿宋', 'KaiTi', '楷体', Georgia,
     'Times New Roman', Cambria, 'Liberation Serif', serif;
   --font-inter:
-    -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu',
-    'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+    'Public Sans Variable', 'Public Sans', 'PingFang SC', 'Hiragino Sans GB',
+    'HarmonyOS Sans SC', -apple-system, BlinkMacSystemFont, 'Segoe UI',
+    'Roboto', 'Helvetica Neue', sans-serif;
   --font-manrope:
-    -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu',
-    'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+    'Public Sans Variable', 'Public Sans', 'PingFang SC', 'Hiragino Sans GB',
+    'HarmonyOS Sans SC', -apple-system, BlinkMacSystemFont, 'Segoe UI',
+    'Roboto', 'Helvetica Neue', sans-serif;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
+  --color-panel: var(--panel);
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-brand-soft: var(--brand-soft);
+  --color-brand-border: var(--brand-border);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
@@ -88,163 +100,163 @@ For commercial licensing, please contact support@quantumnous.com
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
+  --radius-xl: calc(var(--radius) * 1.25);
+  --radius-2xl: calc(var(--radius) * 1.5);
+  --radius-3xl: calc(var(--radius) * 1.85);
+  --radius-4xl: calc(var(--radius) * 2.25);
 }
 
 :root {
-  --radius: 1rem;
-  --app-header-height: 3rem;
+  --radius: 0.75rem;
+  --app-header-height: 3.25rem;
   /* Static build-channel fallback consumed when JS hasn't booted yet. */
   --app-rev: '2k6e8r7p';
-  /* Auto starts with the browser font, including before JS applies the
-   * saved preference. Explicit Sans selects Public Sans in theme-presets.css. */
-  --font-ui-sans: sans-serif;
+  /* Geometric sans + crisp CJK fallback stack (Chongyejia VI × LoopToken). */
+  --font-ui-sans:
+    'Public Sans Variable', 'Public Sans', 'PingFang SC', 'Hiragino Sans GB',
+    'HarmonyOS Sans SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont,
+    sans-serif;
   --font-body: var(--font-ui-sans);
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.692 0.141 243.716);
-  --primary-foreground: oklch(1 0 0);
-  --secondary: oklch(0.95 0 0);
-  --secondary-foreground: oklch(0.42 0.16 250);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.49 0 0);
-  --accent: color-mix(in oklch, var(--primary) 12%, var(--background));
-  --accent-foreground: oklch(0.145 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.985 0 0);
-  --success: oklch(0.596 0.145 163.225);
-  --success-foreground: oklch(0.985 0 0);
-  --warning: oklch(0.681 0.162 75.834);
-  --warning-foreground: oklch(0.145 0 0);
-  --info: oklch(0.588 0.158 241.966);
-  --info-foreground: oklch(0.985 0 0);
-  --neutral: oklch(0.708 0 0);
-  --neutral-foreground: oklch(0.145 0 0);
-  --border: oklch(0.93 0 0);
-  --input: oklch(0.93 0 0);
-  --ring: oklch(0.708 0.16 249.003);
-  --chart-1: oklch(0.72 0.18 250);
-  --chart-2: oklch(0.65 0.15 200);
-  --chart-3: oklch(0.7 0.12 280);
-  --chart-4: oklch(0.68 0.19 325);
-  --chart-5: oklch(0.68 0.16 155);
-  --overview-accent-1: oklch(0.72 0.18 250);
-  --overview-accent-2: oklch(0.65 0.15 200);
-  --overview-accent-3: oklch(0.7 0.12 280);
-  --sidebar: color-mix(in oklch, var(--foreground) 0.5%, var(--background));
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.64 0.197 253.892);
-  --sidebar-primary-foreground: oklch(1 0 0);
-  --sidebar-accent: color-mix(in oklch, var(--primary) 12%, var(--background));
-  --sidebar-accent-foreground: oklch(0.579 0.196 255.909);
-  --sidebar-border: oklch(0.93 0 0);
-  --sidebar-ring: oklch(0.58 0.2 250);
-  --skeleton-base: oklch(0.97 0 0);
-  --skeleton-highlight: oklch(0.985 0 0);
-  --table-row: var(--background);
-  --table-header: color-mix(
-    in oklch,
-    var(--foreground) 1.5%,
-    var(--background)
-  );
-  --table-header-hover: color-mix(
-    in oklch,
-    var(--foreground) 3%,
-    var(--background)
-  );
+
+  /* Light Mode — Chongyejia Luminous Flagship × LoopToken Hairline Precision */
+  --background: #ffffff;
+  --foreground: #14161a;
+  --card: #ffffff;
+  --card-foreground: #14161a;
+  --panel: #f7f8fa;
+  --popover: #ffffff;
+  --popover-foreground: #14161a;
+
+  /* Authentic Chongyejia Brand Yellow (#FFBF00) + WCAG AAA obsidian ink (#14161A, 10.96:1) */
+  --brand: #ffbf00;
+  --brand-foreground: #14161a;
+  --brand-gold-deep: #e9b800;
+  --brand-gold-energy: #ff9a14;
+  --brand-gold-sheen: #ffe27a;
+  --brand-soft: #fff8db;
+  --brand-border: #f5d66b;
+
+  /* Accessible deep Chongyejia gold for text/links on light surfaces (#8F6000 on #FFFFFF = 5.47:1 AA) */
+  --primary: #8f6000;
+  --primary-foreground: #ffffff;
+  --secondary: #f2f4f7;
+  --secondary-foreground: #14161a;
+  --muted: #f2f4f7;
+  --muted-foreground: #4e5563;
+  --accent: #fff8db;
+  --accent-foreground: #7a5000;
+  --destructive: #e03131;
+  --destructive-foreground: #ffffff;
+  --success: #0f9d6e;
+  --success-foreground: #ffffff;
+  --warning: #d97706;
+  --warning-foreground: #14161a;
+  --info: #1377ff;
+  --info-foreground: #ffffff;
+  --neutral: #6b7280;
+  --neutral-foreground: #14161a;
+  --border: #e6e9ef;
+  --input: #dfe3eb;
+  --ring: #e9b800;
+
+  --chart-1: #e9b800;
+  --chart-2: #ff9a14;
+  --chart-3: #0f9d6e;
+  --chart-4: #1377ff;
+  --chart-5: #7c3aed;
+  --overview-accent-1: #e9b800;
+  --overview-accent-2: #ff9a14;
+  --overview-accent-3: #0f9d6e;
+
+  --sidebar: #f7f8fa;
+  --sidebar-foreground: #14161a;
+  --sidebar-primary: #ffbf00;
+  --sidebar-primary-foreground: #14161a;
+  --sidebar-accent: #fff8db;
+  --sidebar-accent-foreground: #7a5000;
+  --sidebar-border: #e6e9ef;
+  --sidebar-ring: #e9b800;
+
+  --skeleton-base: #f2f4f7;
+  --skeleton-highlight: #fafbfc;
+  --table-row: #ffffff;
+  --table-header: #f7f8fa;
+  --table-header-hover: #eef1f6;
   /* Disabled rows: kept subtle so they read as "quiet", not as a colored
      alert state. */
-  --table-disabled: color-mix(
-    in oklch,
-    var(--foreground) 3%,
-    var(--background)
-  );
-  --table-disabled-hover: color-mix(
-    in oklch,
-    var(--foreground) 4.5%,
-    var(--background)
-  );
-  --table-disabled-border: color-mix(
-    in oklch,
-    var(--foreground) 16%,
-    var(--background)
-  );
+  --table-disabled: #f4f5f8;
+  --table-disabled-hover: #eceef3;
+  --table-disabled-border: #d5d9e2;
 }
 
 .dark {
   /* Native controls follow the theme; Dark Reader also reads this to detect
      the built-in dark theme. */
   color-scheme: dark;
-  /* OpenAI-like dark mode with a crisp charcoal canvas. */
-  --background: oklch(0.235 0 0);
-  --foreground: oklch(0.965 0 0);
-  --card: oklch(0.285 0 0);
-  --card-foreground: oklch(0.965 0 0);
-  --popover: oklch(0.305 0 0);
-  --popover-foreground: oklch(0.965 0 0);
-  --primary: oklch(0.54 0.142 248.516);
-  --primary-foreground: oklch(1 0 0);
-  --secondary: oklch(0.335 0 0);
-  --secondary-foreground: oklch(0.9 0.05 250);
-  --muted: oklch(0.305 0 0);
-  --muted-foreground: oklch(0.78 0 0);
-  --accent: color-mix(in oklch, var(--primary) 20%, var(--background));
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --destructive-foreground: oklch(0.985 0 0);
-  --success: oklch(0.696 0.17 162.48);
-  --success-foreground: oklch(0.145 0 0);
-  --warning: oklch(0.769 0.188 70.08);
-  --warning-foreground: oklch(0.145 0 0);
-  --info: oklch(0.613 0.14 239.919);
-  --info-foreground: oklch(0.145 0 0);
-  --neutral: oklch(0.76 0 0);
-  --neutral-foreground: oklch(0.155 0 0);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 17%);
-  --ring: oklch(0.554 0.148 250.726);
-  --chart-1: oklch(0.76 0.14 250);
-  --chart-2: oklch(0.76 0.13 200);
-  --chart-3: oklch(0.76 0.13 285);
-  --chart-4: oklch(0.75 0.16 325);
-  --chart-5: oklch(0.76 0.14 155);
-  --sidebar: oklch(0.225 0 0);
-  --sidebar-foreground: oklch(0.95 0 0);
-  --sidebar-primary: oklch(0.588 0.123 246.488);
-  --sidebar-primary-foreground: oklch(1 0 0);
-  --sidebar-accent: color-mix(in oklch, var(--primary) 20%, var(--background));
-  --sidebar-accent-foreground: oklch(0.9 0.05 250);
-  --sidebar-border: oklch(1 0 0 / 11%);
-  --sidebar-ring: oklch(0.7 0.17 250);
-  --skeleton-base: oklch(0.335 0 0);
-  --skeleton-highlight: oklch(0.44 0 0);
-  --table-row: var(--background);
-  --table-header: color-mix(in oklch, var(--foreground) 6%, var(--background));
-  --table-header-hover: color-mix(
-    in oklch,
-    var(--foreground) 9%,
-    var(--background)
-  );
-  --table-disabled: color-mix(
-    in oklch,
-    var(--foreground) 7%,
-    var(--background)
-  );
-  --table-disabled-hover: color-mix(
-    in oklch,
-    var(--foreground) 9.5%,
-    var(--background)
-  );
-  --table-disabled-border: color-mix(
-    in oklch,
-    var(--foreground) 24%,
-    var(--background)
-  );
+  /* Dark Mode — LoopToken Obsidian (#070B11) × Chongyejia Sunlit Yellow (#FFBF00) */
+  --background: #070b11;
+  --foreground: #e6edf3;
+  --card: #0d131c;
+  --card-foreground: #e6edf3;
+  --panel: #0d131c;
+  --popover: #111823;
+  --popover-foreground: #e6edf3;
+
+  /* Sunlit Chongyejia Yellow (#FFBF00 on #070B11 = 11.93:1 AAA; #14161A on #FFBF00 = 10.96:1 AAA) */
+  --brand: #ffbf00;
+  --brand-foreground: #14161a;
+  --brand-gold-deep: #e9b800;
+  --brand-gold-energy: #ff9a14;
+  --brand-gold-sheen: #ffe27a;
+  --brand-soft: rgb(255 191 0 / 0.12);
+  --brand-border: rgb(255 191 0 / 0.34);
+
+  --primary: #ffbf00;
+  --primary-foreground: #14161a;
+  --secondary: #121a26;
+  --secondary-foreground: #f7d36a;
+  --muted: #111925;
+  --muted-foreground: #8b98a5;
+  --accent: rgb(255 191 0 / 0.12);
+  --accent-foreground: #ffe27a;
+  --destructive: #f85149;
+  --destructive-foreground: #ffffff;
+  --success: #22d3aa;
+  --success-foreground: #070b11;
+  --warning: #ff9a14;
+  --warning-foreground: #14161a;
+  --info: #38bdf8;
+  --info-foreground: #070b11;
+  --neutral: #8b98a5;
+  --neutral-foreground: #070b11;
+  --border: #1c2733;
+  --input: #223040;
+  --ring: #ffbf00;
+
+  --chart-1: #ffbf00;
+  --chart-2: #ff9a14;
+  --chart-3: #22d3aa;
+  --chart-4: #38bdf8;
+  --chart-5: #c084fc;
+  --overview-accent-1: #ffbf00;
+  --overview-accent-2: #ff9a14;
+  --overview-accent-3: #22d3aa;
+
+  --sidebar: #0a0f17;
+  --sidebar-foreground: #e6edf3;
+  --sidebar-primary: #ffbf00;
+  --sidebar-primary-foreground: #14161a;
+  --sidebar-accent: rgb(255 191 0 / 0.12);
+  --sidebar-accent-foreground: #ffbf00;
+  --sidebar-border: #192330;
+  --sidebar-ring: #ffbf00;
+
+  --skeleton-base: #111925;
+  --skeleton-highlight: #1a2535;
+  --table-row: #0a1018;
+  --table-header: #0d141f;
+  --table-header-hover: #131d2b;
+  --table-disabled: #0e1520;
+  --table-disabled-hover: #141d2b;
+  --table-disabled-border: #263445;
 }

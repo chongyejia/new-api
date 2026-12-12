@@ -16,8 +16,17 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { useState, useEffect, useRef, type ReactNode } from 'react'
+import {
+  useState,
+  useEffect,
+  useRef,
+  useCallback,
+  type ReactNode,
+} from 'react'
+import { RotateCw } from 'lucide-react'
+import { motion, useReducedMotion } from 'motion/react'
 
+import { CopyButton } from '@/components/copy-button'
 import { cn } from '@/lib/utils'
 
 type AccentTone = 'emerald' | 'amber' | 'blue' | 'violet'
@@ -31,6 +40,7 @@ interface ApiDemoConfig {
   request: string[]
   response: string[]
   responseHighlights: string[]
+  responseMessage: string
   tokens: number
   latency: number
   accent: AccentTone
@@ -40,31 +50,25 @@ const ACCENT_CLASSES: Record<
   AccentTone,
   {
     activeText: string
-    activeBorder: string
     badge: string
   }
 > = {
   emerald: {
     activeText: 'text-emerald-600 dark:text-emerald-400',
-    activeBorder: 'border-emerald-500 dark:border-emerald-400',
     badge:
       'bg-emerald-500/10 text-emerald-600 dark:bg-emerald-400/10 dark:text-emerald-400',
   },
   amber: {
     activeText: 'text-amber-600 dark:text-amber-400',
-    activeBorder: 'border-amber-500 dark:border-amber-400',
     badge:
       'bg-amber-500/10 text-amber-600 dark:bg-amber-400/10 dark:text-amber-400',
   },
   blue: {
-    activeText: 'text-blue-600 dark:text-blue-400',
-    activeBorder: 'border-blue-500 dark:border-blue-400',
-    badge:
-      'bg-blue-500/10 text-blue-600 dark:bg-blue-400/10 dark:text-blue-400',
+    activeText: 'text-primary',
+    badge: 'bg-brand-soft text-primary border border-brand-border',
   },
   violet: {
     activeText: 'text-violet-600 dark:text-violet-400',
-    activeBorder: 'border-violet-500 dark:border-violet-400',
     badge:
       'bg-violet-500/10 text-violet-600 dark:bg-violet-400/10 dark:text-violet-400',
   },
@@ -90,6 +94,7 @@ const API_DEMOS: ApiDemoConfig[] = [
       '}',
     ],
     responseHighlights: ['<text>', '<tokens>'],
+    responseMessage: 'Chat request routed.',
     tokens: 27,
     latency: 142,
     accent: 'emerald',
@@ -108,6 +113,7 @@ const API_DEMOS: ApiDemoConfig[] = [
       '}',
     ],
     responseHighlights: ['<text>', '<tokens>'],
+    responseMessage: 'Response workflow ready.',
     tokens: 31,
     latency: 168,
     accent: 'amber',
@@ -132,6 +138,7 @@ const API_DEMOS: ApiDemoConfig[] = [
       '}',
     ],
     responseHighlights: ['<text>', '<in>', '<out>'],
+    responseMessage: 'Claude message routed.',
     tokens: 29,
     latency: 156,
     accent: 'blue',
@@ -155,28 +162,76 @@ const API_DEMOS: ApiDemoConfig[] = [
       '}',
     ],
     responseHighlights: ['<text>', '<tokens>'],
+    responseMessage: 'Gemini request served.',
     tokens: 25,
     latency: 93,
     accent: 'violet',
   },
 ]
 
-const CYCLE_INTERVAL = 4500
-const TRANSITION_MS = 220
+const CYCLE_INTERVAL = 5200
+const TRANSITION_MS = 180
+const STREAM_STEP_MS = 28
+
+function buildCopyableCurl(demo: ApiDemoConfig): string {
+  const headerLines = demo.headers.map((h) => `  -H ${h} \\`)
+  const bodyLines = demo.request.map((line) => `    ${line}`)
+  return [
+    `curl -X ${demo.method} "${demo.endpoint}" \\`,
+    ...headerLines,
+    "  -d '{",
+    ...bodyLines,
+    "  }'",
+  ].join('\n')
+}
 
 interface HeroTerminalDemoProps {
   className?: string
 }
 
 export function HeroTerminalDemo(props: HeroTerminalDemoProps) {
+  const prefersReducedMotion = useReducedMotion()
   const [activeIndex, setActiveIndex] = useState(0)
   const [transitioning, setTransitioning] = useState(false)
+  const [hovered, setHovered] = useState(false)
+  const [replaySeed, setReplaySeed] = useState(0)
+  const [streamChars, setStreamChars] = useState(
+    API_DEMOS[0].responseMessage.length
+  )
+
   const intervalRef = useRef<ReturnType<typeof setInterval>>(undefined)
   const timeoutRef = useRef<ReturnType<typeof setTimeout>>(undefined)
 
+  const demo = API_DEMOS[activeIndex]
+  const accent = ACCENT_CLASSES[demo.accent]
+  const fullMessage = demo.responseMessage
+  const isStreaming = !prefersReducedMotion && streamChars < fullMessage.length
+
+  // Animate streaming text output whenever active demo or replaySeed changes
   useEffect(() => {
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
-    if (mq.matches) return
+    if (prefersReducedMotion) {
+      setStreamChars(fullMessage.length)
+      return
+    }
+    if (transitioning) return
+
+    setStreamChars(0)
+    const timer = setInterval(() => {
+      setStreamChars((prev) => {
+        if (prev >= fullMessage.length) {
+          clearInterval(timer)
+          return prev
+        }
+        return prev + 1
+      })
+    }, STREAM_STEP_MS)
+
+    return () => clearInterval(timer)
+  }, [activeIndex, fullMessage.length, prefersReducedMotion, replaySeed, transitioning])
+
+  // Auto-cycle tabs unless user is hovering or prefers reduced motion
+  useEffect(() => {
+    if (prefersReducedMotion || hovered) return
 
     intervalRef.current = setInterval(() => {
       setTransitioning(true)
@@ -190,87 +245,148 @@ export function HeroTerminalDemo(props: HeroTerminalDemoProps) {
       if (intervalRef.current) clearInterval(intervalRef.current)
       if (timeoutRef.current) clearTimeout(timeoutRef.current)
     }
+  }, [hovered, prefersReducedMotion])
+
+  const handleSelect = useCallback(
+    (index: number) => {
+      if (index === activeIndex) {
+        setReplaySeed((seed) => seed + 1)
+        return
+      }
+      if (intervalRef.current) clearInterval(intervalRef.current)
+      if (timeoutRef.current) clearTimeout(timeoutRef.current)
+      setTransitioning(true)
+      timeoutRef.current = setTimeout(() => {
+        setActiveIndex(index)
+        setTransitioning(false)
+      }, TRANSITION_MS)
+    },
+    [activeIndex]
+  )
+
+  const handleReplay = useCallback(() => {
+    setReplaySeed((seed) => seed + 1)
   }, [])
 
-  const handleSelect = (index: number) => {
-    if (index === activeIndex) return
-    if (intervalRef.current) clearInterval(intervalRef.current)
-    if (timeoutRef.current) clearTimeout(timeoutRef.current)
-    setTransitioning(true)
-    timeoutRef.current = setTimeout(() => {
-      setActiveIndex(index)
-      setTransitioning(false)
-    }, TRANSITION_MS)
-  }
-
-  const demo = API_DEMOS[activeIndex]
-  const accent = ACCENT_CLASSES[demo.accent]
+  const progressRatio =
+    fullMessage.length > 0
+      ? Math.min(streamChars / fullMessage.length, 1)
+      : 1
+  const displayedTokens = Math.max(1, Math.round(demo.tokens * progressRatio))
+  const displayedLatency = Math.max(
+    18,
+    Math.round(demo.latency * (0.35 + 0.65 * progressRatio))
+  )
+  const displayedText = fullMessage.slice(0, streamChars)
+  const curlSnippet = buildCopyableCurl(demo)
 
   return (
-    <div className={cn('mx-auto w-full max-w-2xl', props.className)}>
+    <div
+      className={cn('mx-auto w-full max-w-2xl', props.className)}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+    >
       <div
         className={cn(
-          'overflow-hidden rounded-2xl border backdrop-blur-sm',
-          'border-border/60 bg-white/95 shadow-[0_20px_50px_-25px_rgba(15,23,42,0.18)]',
-          'dark:border-white/[0.06] dark:bg-[#0b0f17]/95 dark:shadow-[0_20px_60px_-25px_rgba(0,0,0,0.7)]'
+          'border-border bg-card overflow-hidden rounded-2xl border backdrop-blur-sm transition-shadow duration-300',
+          'shadow-[0_22px_54px_-28px_rgba(20,22,26,0.16)]',
+          'hover:border-brand/40 dark:bg-panel dark:shadow-[0_30px_80px_-20px_rgba(0,0,0,0.65),inset_0_1px_0_rgb(255_255_255_/_0.04)]'
         )}
       >
-        {/* Tab strip */}
-        <div
-          className={cn(
-            'flex items-center gap-1 border-b px-2 sm:gap-1.5 sm:px-3',
-            'border-border/50 dark:border-white/[0.05]'
-          )}
-        >
+        {/* Tab strip with sliding golden indicator */}
+        <div className='border-border/80 flex items-center gap-1 border-b px-3 sm:gap-1.5 sm:px-4'>
+          <div
+            className='mr-2 hidden items-center gap-1.5 sm:flex'
+            aria-hidden='true'
+          >
+            <span className='bg-foreground/15 size-2.5 rounded-full' />
+            <span className='bg-foreground/15 size-2.5 rounded-full' />
+            <span className='bg-brand size-2.5 rounded-full shadow-[0_0_8px_rgb(255_191_0_/_0.55)]' />
+          </div>
           {API_DEMOS.map((item, index) => {
-            const tone = ACCENT_CLASSES[item.accent]
             const isActive = index === activeIndex
             return (
               <button
                 key={item.id}
+                type='button'
                 onClick={() => handleSelect(index)}
                 className={cn(
-                  'relative -mb-px flex items-center gap-1.5 border-b-2 px-2.5 py-2.5 text-[11px] font-medium tracking-wide transition-colors sm:px-3 sm:text-xs',
+                  'relative -mb-px flex items-center gap-1.5 px-2.5 py-2.5 font-mono text-[11px] font-medium tracking-wide transition-colors sm:px-3 sm:text-xs',
                   isActive
-                    ? `${tone.activeBorder} ${tone.activeText}`
-                    : 'text-foreground/40 hover:text-foreground/70 border-transparent'
+                    ? 'text-primary font-semibold'
+                    : 'text-muted-foreground/75 hover:text-foreground'
                 )}
               >
                 {item.label}
+                {isActive && (
+                  <motion.span
+                    layoutId='hero-terminal-tab'
+                    transition={{ type: 'spring', stiffness: 460, damping: 34 }}
+                    className='bg-brand absolute inset-x-1 bottom-0 h-[2px] rounded-full shadow-[0_0_10px_rgb(255_191_0_/_0.65)]'
+                  />
+                )}
               </button>
             )
           })}
-          <div className='ml-auto flex items-center gap-2 pr-2 sm:pr-3'>
-            <span className='inline-block size-1.5 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.45)]' />
-            <span className='text-foreground/40 font-mono text-[10px] tracking-wider uppercase'>
-              200 ok
+          <div className='ml-auto flex shrink-0 items-center gap-1.5 pr-1'>
+            <button
+              type='button'
+              onClick={handleReplay}
+              aria-label='Replay response stream'
+              title='Replay stream'
+              className='text-muted-foreground hover:text-primary hover:bg-brand-soft/60 inline-flex size-6 items-center justify-center rounded-md transition-colors'
+            >
+              <RotateCw
+                className={cn('size-3', isStreaming && 'terminal-demo-spin')}
+                aria-hidden='true'
+              />
+            </button>
+            <span
+              className={cn(
+                'inline-block size-1.5 shrink-0 rounded-full',
+                isStreaming
+                  ? 'bg-brand terminal-demo-pulse shadow-[0_0_8px_rgb(255_191_0_/_0.7)]'
+                  : 'bg-success shadow-[0_0_8px_rgb(34_211_170_/_0.5)]'
+              )}
+            />
+            <span className='text-muted-foreground hidden font-mono text-[10px] tracking-wider whitespace-nowrap uppercase sm:inline'>
+              {isStreaming ? 'stream' : '200 ok'}
             </span>
           </div>
         </div>
 
-        {/* Endpoint row */}
+        {/* Endpoint row with copy action */}
         <div
           className={cn(
-            'flex items-center gap-2.5 border-b px-5 py-3',
+            'flex items-center justify-between gap-2.5 border-b px-5 py-2.5',
             'border-border/40 dark:border-white/[0.04]'
           )}
         >
-          <span
-            className={cn(
-              'rounded-md px-1.5 py-0.5 font-mono text-[10px] font-semibold tracking-wider',
-              accent.badge
-            )}
-          >
-            {demo.method}
-          </span>
-          <code
-            className={cn(
-              'text-foreground/75 truncate font-mono text-[12.5px] transition-opacity duration-200',
-              transitioning ? 'opacity-0' : 'opacity-100'
-            )}
-          >
-            {demo.endpoint}
-          </code>
+          <div className='flex min-w-0 items-center gap-2.5'>
+            <span
+              className={cn(
+                'shrink-0 rounded-md px-1.5 py-0.5 font-mono text-[10px] font-semibold tracking-wider',
+                accent.badge
+              )}
+            >
+              {demo.method}
+            </span>
+            <code
+              className={cn(
+                'text-foreground/75 truncate font-mono text-[12.5px] transition-opacity duration-200',
+                transitioning ? 'opacity-0' : 'opacity-100'
+              )}
+            >
+              {demo.endpoint}
+            </code>
+          </div>
+          <CopyButton
+            value={curlSnippet}
+            size='icon'
+            variant='ghost'
+            className='text-muted-foreground hover:text-primary size-7 shrink-0 rounded-md'
+            iconClassName='size-3.5'
+          />
         </div>
 
         {/* Body — fixed rows so neither block shifts when switching demos */}
@@ -279,7 +395,13 @@ export function HeroTerminalDemo(props: HeroTerminalDemoProps) {
           <RequestBlock demo={demo} transitioning={transitioning} />
 
           {/* Response */}
-          <ResponseBlock demo={demo} transitioning={transitioning} />
+          <ResponseBlock
+            demo={demo}
+            transitioning={transitioning}
+            displayedText={displayedText}
+            displayedTokens={displayedTokens}
+            isStreaming={isStreaming}
+          />
         </div>
 
         {/* Footer metrics */}
@@ -289,25 +411,29 @@ export function HeroTerminalDemo(props: HeroTerminalDemoProps) {
             'border-border/40 bg-muted/30 dark:border-white/[0.05] dark:bg-white/[0.02]'
           )}
         >
-          <div className='text-foreground/40 flex items-center gap-3 text-[10px] tabular-nums'>
+          <div className='text-muted-foreground flex items-center gap-3 text-[10px] tabular-nums'>
             <span className='flex items-center gap-1'>
-              <span className='font-mono'>{demo.latency}</span>
+              <span className='text-foreground/80 font-mono'>
+                {displayedLatency}
+              </span>
               <span className='tracking-wider uppercase'>ms</span>
             </span>
             <span className='bg-foreground/15 size-1 rounded-full' />
             <span className='flex items-center gap-1'>
-              <span className='font-mono'>{demo.tokens}</span>
+              <span className='text-foreground/80 font-mono'>
+                {displayedTokens}
+              </span>
               <span className='tracking-wider uppercase'>tokens</span>
             </span>
             <span className='bg-foreground/15 size-1 rounded-full' />
             <span className='flex items-center gap-1'>
               <span className='tracking-wider uppercase'>cost</span>
-              <span className='font-mono'>
-                ${(demo.tokens * 0.00003).toFixed(5)}
+              <span className='text-primary font-mono font-medium'>
+                ${(displayedTokens * 0.00003).toFixed(5)}
               </span>
             </span>
           </div>
-          <span className='text-foreground/30 font-mono text-[10px] tracking-wider uppercase'>
+          <span className='text-muted-foreground/70 font-mono text-[10px] tracking-wider uppercase'>
             stream · sse
           </span>
         </div>
@@ -342,8 +468,8 @@ function RequestBlock(props: { demo: ApiDemoConfig; transitioning: boolean }) {
         <CodeLine indent={2}>
           <Flag>-d</Flag> <StringText>&apos;{'{'}</StringText>
         </CodeLine>
-        {demo.request.map((line, i) => (
-          <CodeLine key={i} indent={4}>
+        {demo.request.map((line) => (
+          <CodeLine key={`${demo.id}-req-${line}`} indent={4}>
             {renderJsonLine(line)}
           </CodeLine>
         ))}
@@ -355,8 +481,15 @@ function RequestBlock(props: { demo: ApiDemoConfig; transitioning: boolean }) {
   )
 }
 
-function ResponseBlock(props: { demo: ApiDemoConfig; transitioning: boolean }) {
-  const { demo, transitioning } = props
+function ResponseBlock(props: {
+  demo: ApiDemoConfig
+  transitioning: boolean
+  displayedText: string
+  displayedTokens: number
+  isStreaming: boolean
+}) {
+  const { demo, transitioning, displayedText, displayedTokens, isStreaming } =
+    props
 
   return (
     <div
@@ -372,8 +505,16 @@ function ResponseBlock(props: { demo: ApiDemoConfig; transitioning: boolean }) {
           transitioning ? 'opacity-0' : 'opacity-100'
         )}
       >
-        {demo.response.map((line, i) => (
-          <CodeLine key={i}>{renderResponseLine(line, demo)}</CodeLine>
+        {demo.response.map((line) => (
+          <CodeLine key={`${demo.id}-res-${line}`}>
+            {renderResponseLine(
+              line,
+              demo,
+              displayedText,
+              displayedTokens,
+              isStreaming
+            )}
+          </CodeLine>
         ))}
       </div>
     </div>
@@ -382,7 +523,7 @@ function ResponseBlock(props: { demo: ApiDemoConfig; transitioning: boolean }) {
 
 function SectionLabel(props: { children: ReactNode }) {
   return (
-    <span className='text-foreground/30 font-sans text-[10px] font-semibold tracking-[0.18em] uppercase'>
+    <span className='text-muted-foreground/70 font-sans text-[10px] font-semibold tracking-[0.18em] uppercase'>
       {props.children}
     </span>
   )
@@ -396,7 +537,13 @@ function renderJsonLine(line: string): ReactNode {
   return tokenize(line)
 }
 
-function renderResponseLine(line: string, demo: ApiDemoConfig): ReactNode {
+function renderResponseLine(
+  line: string,
+  demo: ApiDemoConfig,
+  displayedText: string,
+  displayedTokens: number,
+  isStreaming: boolean
+): ReactNode {
   if (!line.trim()) return <Muted> </Muted>
 
   const segments: ReactNode[] = []
@@ -405,36 +552,45 @@ function renderResponseLine(line: string, demo: ApiDemoConfig): ReactNode {
 
   if (matches.length === 0) return tokenize(line)
 
-  matches.forEach((match, idx) => {
+  matches.forEach((match) => {
     const start = match.index ?? 0
     if (start > cursor) {
       segments.push(
-        <span key={`pre-${idx}`}>{tokenize(line.slice(cursor, start))}</span>
+        <span key={`pre-${start}`}>{tokenize(line.slice(cursor, start))}</span>
       )
     }
     const placeholder = match[0]
     if (placeholder === '<text>') {
       segments.push(
-        <Accent key={`ph-${idx}`} accent={demo.accent}>
-          {`"${truncateResponse(demo)}"`}
+        <Accent key={`ph-${start}`} accent={demo.accent}>
+          &quot;{displayedText}
+          {isStreaming && (
+            <span
+              aria-hidden='true'
+              className='bg-brand terminal-demo-blink ml-0.5 inline-block h-[13px] w-[6px] translate-y-[2px] rounded-[1px]'
+            />
+          )}
+          &quot;
         </Accent>
       )
     } else if (placeholder === '<tokens>') {
-      segments.push(<NumberText key={`ph-${idx}`}>{demo.tokens}</NumberText>)
+      segments.push(
+        <NumberText key={`ph-${start}`}>{displayedTokens}</NumberText>
+      )
     } else if (placeholder === '<in>') {
       segments.push(
-        <NumberText key={`ph-${idx}`}>
-          {Math.floor(demo.tokens * 0.4)}
+        <NumberText key={`ph-${start}`}>
+          {Math.floor(displayedTokens * 0.4)}
         </NumberText>
       )
     } else if (placeholder === '<out>') {
       segments.push(
-        <NumberText key={`ph-${idx}`}>
-          {Math.ceil(demo.tokens * 0.6)}
+        <NumberText key={`ph-${start}`}>
+          {Math.ceil(displayedTokens * 0.6)}
         </NumberText>
       )
     } else {
-      segments.push(<Muted key={`ph-${idx}`}>{placeholder}</Muted>)
+      segments.push(<Muted key={`ph-${start}`}>{placeholder}</Muted>)
     }
     cursor = start + placeholder.length
   })
@@ -446,36 +602,25 @@ function renderResponseLine(line: string, demo: ApiDemoConfig): ReactNode {
   return segments
 }
 
-function truncateResponse(demo: ApiDemoConfig): string {
-  const map: Record<string, string> = {
-    'gpt-chat': 'Chat request routed.',
-    responses: 'Response workflow ready.',
-    claude: 'Claude message routed.',
-    gemini: 'Gemini request served.',
-  }
-  return map[demo.id] ?? '...'
-}
-
 function tokenize(input: string): ReactNode {
-  // Split string into "..." string runs and the rest, then color keys/punct.
   const segments: ReactNode[] = []
   let cursor = 0
   const matches = [...input.matchAll(STRING_RE)]
 
-  matches.forEach((match, idx) => {
+  matches.forEach((match) => {
     const start = match.index ?? 0
     if (start > cursor) {
       segments.push(
-        <Muted key={`m-${idx}`}>{input.slice(cursor, start)}</Muted>
+        <Muted key={`m-${start}`}>{input.slice(cursor, start)}</Muted>
       )
     }
     const text = match[0]
     const after = input.slice(start + text.length).trimStart()
     const isKey = after.startsWith(':')
     if (isKey) {
-      segments.push(<Key key={`k-${idx}`}>{text}</Key>)
+      segments.push(<Key key={`k-${start}`}>{text}</Key>)
     } else {
-      segments.push(<StringText key={`s-${idx}`}>{text}</StringText>)
+      segments.push(<StringText key={`s-${start}`}>{text}</StringText>)
     }
     cursor = start + text.length
   })
@@ -511,9 +656,7 @@ function Command(props: { children: ReactNode }) {
 }
 
 function Flag(props: { children: ReactNode }) {
-  return (
-    <span className='text-blue-600 dark:text-blue-400'>{props.children}</span>
-  )
+  return <span className='text-primary'>{props.children}</span>
 }
 
 function Key(props: { children: ReactNode }) {

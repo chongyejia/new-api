@@ -17,6 +17,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { useCallback, useEffect, useRef } from 'react'
+import { motion, useReducedMotion, useScroll, useSpring } from 'motion/react'
 import { useTranslation } from 'react-i18next'
 
 import { PublicLayout } from '@/components/layout'
@@ -26,7 +27,15 @@ import { useTheme } from '@/context/theme-provider'
 import { isLikelyHtml } from '@/lib/content-format'
 import { useAuthStore } from '@/stores/auth-store'
 
-import { CTA, Features, Hero, HowItWorks, Stats } from './components'
+import {
+  CoreArchitecture,
+  CTA,
+  Features,
+  Hero,
+  HowItWorks,
+  PricingShowcase,
+  Stats,
+} from './components'
 import { useHomePageContent } from './hooks'
 
 export function Home() {
@@ -36,6 +45,13 @@ export function Home() {
   const { auth } = useAuthStore()
   const isAuthenticated = !!auth.user
   const { content, isLoaded, isUrl } = useHomePageContent()
+  const prefersReducedMotion = useReducedMotion()
+  const { scrollYProgress } = useScroll()
+  const smoothScrollProgress = useSpring(scrollYProgress, {
+    stiffness: 160,
+    damping: 28,
+    mass: 0.25,
+  })
 
   const syncIframePreferences = useCallback(() => {
     try {
@@ -109,12 +125,20 @@ export function Home() {
 
     return (
       <PublicLayout>
-        <div className='mx-auto max-w-6xl px-4 py-8'>
-          <RichContent
-            mode='markdown'
-            content={content}
-            className='custom-home-content'
+        <div className='relative py-10 sm:py-14'>
+          <div
+            aria-hidden='true'
+            className='cyj-aurora-subpage pointer-events-none absolute inset-x-0 top-0 -z-10 h-72'
           />
+          <div className='mx-auto max-w-4xl px-4'>
+            <article className='cyj-surface-card rounded-2xl p-6 sm:p-10'>
+              <RichContent
+                mode='markdown'
+                content={content}
+                className='custom-home-content'
+              />
+            </article>
+          </div>
         </div>
       </PublicLayout>
     )
@@ -122,8 +146,17 @@ export function Home() {
 
   return (
     <PublicLayout showMainContainer={false}>
+      {!prefersReducedMotion && (
+        <motion.div
+          aria-hidden='true'
+          style={{ scaleX: smoothScrollProgress }}
+          className='from-brand via-[#ffe47a] to-chart-2 pointer-events-none fixed inset-x-0 top-0 z-[60] h-[2px] origin-left bg-linear-to-r shadow-[0_0_12px_rgb(255_191_0_/_0.65)]'
+        />
+      )}
       <Hero isAuthenticated={isAuthenticated} />
       <Stats />
+      <CoreArchitecture />
+      <PricingShowcase />
       <Features />
       <HowItWorks />
       <CTA isAuthenticated={isAuthenticated} />

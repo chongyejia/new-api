@@ -32,6 +32,15 @@ For commercial licensing, please contact support@quantumnous.com
  *   blocks so an explicit user choice overrides the preset's default radius.
  */
 
+/* Non-default presets mirror their own primary hue into `--brand` so explicit
+ * preset selections stay cohesive while the default theme uses Chongyejia VI. */
+[data-theme-preset] {
+  --brand: var(--primary);
+  --brand-foreground: var(--primary-foreground);
+  --brand-soft: color-mix(in oklch, var(--primary) 12%, var(--background));
+  --brand-border: color-mix(in oklch, var(--primary) 34%, var(--border));
+}
+
 /* ── Underground ──────────────────────────────────────────────────────── */
 [data-theme-preset='underground'] {
   --primary: oklch(0.5315 0.0694 156.19);

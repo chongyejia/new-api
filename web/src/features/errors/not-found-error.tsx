@@ -26,9 +26,15 @@ export function NotFoundError() {
   const navigate = useNavigate()
   const { history } = useRouter()
   return (
-    <div className='h-svh'>
-      <div className='m-auto flex h-full w-full flex-col items-center justify-center gap-2'>
-        <h1 className='text-[7rem] leading-tight font-bold'>404</h1>
+    <div className='bg-background relative h-svh overflow-hidden'>
+      <div
+        aria-hidden='true'
+        className='cyj-aurora-subpage pointer-events-none absolute inset-x-0 top-0 h-[420px]'
+      />
+      <div className='relative z-10 m-auto flex h-full w-full flex-col items-center justify-center gap-2 px-4'>
+        <h1 className='cyj-hero-sheen bg-clip-text font-mono text-[6.5rem] leading-tight font-bold tracking-tight text-transparent'>
+          404
+        </h1>
         <span className='font-medium'>{t('Oops! Page Not Found!')}</span>
         <p className='text-muted-foreground text-center'>
           {t("It seems like the page you're looking for")} <br />

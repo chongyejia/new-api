@@ -16,8 +16,16 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
+import { useRef } from 'react'
 import { Link } from '@tanstack/react-router'
 import { ArrowRight } from 'lucide-react'
+import {
+  motion,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform,
+} from 'motion/react'
 import { useTranslation } from 'react-i18next'
 
 import { AnimateInView } from '@/components/animate-in-view'
@@ -30,52 +38,75 @@ interface CTAProps {
 
 export function CTA(props: CTAProps) {
   const { t } = useTranslation()
+  const sectionRef = useRef<HTMLElement>(null)
+  const prefersReducedMotion = useReducedMotion()
+
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start end', 'end end'],
+  })
+  const smooth = useSpring(scrollYProgress, { stiffness: 120, damping: 24 })
+  const glowScale = useTransform(smooth, [0, 1], [0.82, 1.12])
+  const glowOpacity = useTransform(smooth, [0, 1], [0.35, 1])
 
   if (props.isAuthenticated) {
     return null
   }
 
   return (
-    <section className='relative z-10 overflow-hidden px-6 py-24 md:py-32'>
-      {/* Gradient mesh background */}
-      <div
-        aria-hidden
-        className='absolute inset-0 -z-10 opacity-20 dark:opacity-[0.08]'
-        style={{
-          background: [
-            'radial-gradient(ellipse 50% 50% at 30% 50%, oklch(0.7 0.15 250 / 70%) 0%, transparent 70%)',
-            'radial-gradient(ellipse 40% 40% at 70% 40%, oklch(0.65 0.12 200 / 50%) 0%, transparent 70%)',
-          ].join(', '),
-        }}
-      />
+    <section
+      ref={sectionRef}
+      className='border-border/70 relative z-10 overflow-hidden border-t px-6 py-28 md:py-36'
+    >
+      {/* Scroll-linked golden horizon aura */}
+      <motion.div
+        aria-hidden='true'
+        style={
+          prefersReducedMotion
+            ? undefined
+            : { scale: glowScale, opacity: glowOpacity }
+        }
+        className='pointer-events-none absolute inset-0 -z-10'
+      >
+        <div
+          className='size-full'
+          style={{
+            background:
+              'radial-gradient(ellipse 56% 52% at 50% 96%, rgb(255 191 0 / 0.2) 0%, transparent 72%)',
+          }}
+        />
+      </motion.div>
 
       <AnimateInView
         className='mx-auto max-w-2xl text-center'
         animation='scale-in'
       >
-        <h2 className='text-2xl leading-tight font-bold tracking-tight md:text-4xl'>
-          {t('Ready to simplify')}
+        <h2 className='text-3xl leading-[1.12] font-bold tracking-tight sm:text-5xl'>
+          {t('Start routing every AI model')}
           <br />
-          <span className='bg-gradient-to-r from-blue-400 via-violet-400 to-purple-500 bg-clip-text text-transparent'>
-            {t('your AI integration?')}
+          <span className='cyj-hero-sheen bg-clip-text text-transparent'>
+            {t('with one API key')}
           </span>
         </h2>
-        <p className='text-muted-foreground/80 mx-auto mt-5 max-w-md text-sm leading-relaxed md:text-base'>
+        <p className='text-muted-foreground mx-auto mt-5 max-w-lg text-sm leading-relaxed md:text-base'>
           {t(
-            'Deploy your own gateway and start routing requests through your configured upstream services.'
+            'Create an account in seconds, generate your scoped API key, and connect your production apps immediately.'
           )}
         </p>
-        <div className='mt-8 flex items-center justify-center gap-3'>
-          <Button className='group rounded-lg' render={<Link to='/sign-up' />}>
-            {t('Get Started')}
-            <ArrowRight className='ml-1 size-3.5 transition-transform duration-200 group-hover:translate-x-0.5' />
+        <div className='mt-9 flex flex-wrap items-center justify-center gap-3'>
+          <Button
+            className='cyj-cta-glow group h-12 rounded-[14px] px-7 text-sm font-semibold'
+            render={<Link to='/sign-up' />}
+          >
+            {t('Get API Key')}
+            <ArrowRight className='ml-1 size-4 transition-transform duration-200 group-hover:translate-x-0.5' />
           </Button>
           <Button
             variant='outline'
-            className='border-border/50 hover:border-border hover:bg-muted/50 rounded-lg'
+            className='border-border bg-card/75 hover:border-brand/55 h-12 rounded-[14px] px-6 text-sm font-medium'
             render={<Link to='/pricing' />}
           >
-            {t('View Pricing')}
+            {t('Explore Models')}
           </Button>
         </div>
       </AnimateInView>

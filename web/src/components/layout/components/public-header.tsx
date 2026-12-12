@@ -113,7 +113,7 @@ export function PublicHeader(props: PublicHeaderProps) {
   let authContent = (
     <Button
       size='sm'
-      className='h-8 rounded-lg px-3.5 text-xs font-medium'
+      className='cyj-cta-glow h-8.5 rounded-[10px] px-4 text-xs font-semibold'
       render={<Link to='/sign-in' />}
     >
       {t('Sign in')}
@@ -199,19 +199,26 @@ export function PublicHeader(props: PublicHeaderProps) {
 
   return (
     <>
-      <header className='pointer-events-none fixed inset-x-0 top-0 z-50'>
+      <header
+        className={cn(
+          'fixed inset-x-0 top-0 z-50 transition-colors duration-300',
+          scrolled
+            ? 'pointer-events-none bg-transparent'
+            : 'border-border/60 bg-background/75 border-b backdrop-blur-xl'
+        )}
+      >
         <div
           className={cn(
-            'pointer-events-auto mx-auto transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]',
-            scrolled ? 'max-w-[52rem] px-3 pt-3' : 'max-w-7xl px-4 pt-0 md:px-6'
+            'pointer-events-auto mx-auto transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]',
+            scrolled ? 'max-w-[54rem] px-3 pt-3' : 'max-w-6xl px-4 pt-0 md:px-6'
           )}
         >
           <nav
             className={cn(
-              'flex items-center justify-between gap-2 transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]',
+              'flex items-center justify-between gap-2 transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]',
               scrolled
-                ? 'bg-background/60 ring-border/50 h-12 rounded-2xl pr-1.5 pl-4 shadow-[0_2px_16px_-6px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.02)] ring-[0.5px] backdrop-blur-2xl dark:shadow-[0_2px_16px_-6px_rgba(0,0,0,0.4)]'
-                : 'h-16 px-2'
+                ? 'bg-background/85 ring-border/80 h-12 rounded-2xl pr-2 pl-4 shadow-[0_8px_28px_-12px_rgb(0_0_0_/_0.18)] ring-1 backdrop-blur-2xl dark:bg-card/85 dark:ring-border dark:shadow-[0_12px_36px_-14px_rgb(0_0_0_/_0.65)]'
+                : 'h-16 px-1'
             )}
           >
             {/* Logo */}
@@ -269,14 +276,20 @@ export function PublicHeader(props: PublicHeaderProps) {
                     disabled={link.disabled}
                     onClick={(event) => handleNavLinkClick(event, link)}
                     className={cn(
-                      'min-w-0 truncate rounded-lg px-3 py-1.5 text-sm font-medium transition-colors duration-200',
+                      'relative min-w-0 truncate rounded-lg px-3 py-1.5 text-sm font-medium transition-colors duration-200',
                       isActive
-                        ? 'text-foreground'
+                        ? 'text-primary font-semibold'
                         : 'text-muted-foreground hover:text-foreground',
                       link.disabled && 'pointer-events-none opacity-50'
                     )}
                   >
                     {t(link.title)}
+                    {isActive && (
+                      <span
+                        aria-hidden='true'
+                        className='bg-brand absolute inset-x-3 -bottom-0.5 h-[2px] rounded-full'
+                      />
+                    )}
                   </Link>
                 )
               })}
@@ -419,7 +432,7 @@ export function PublicHeader(props: PublicHeaderProps) {
               <Link
                 to={isAuthenticated ? '/dashboard' : '/sign-in'}
                 onClick={() => setMobileOpen(false)}
-                className='bg-foreground text-background inline-flex h-10 items-center justify-center rounded-lg text-sm font-medium transition-opacity hover:opacity-90 active:opacity-80'
+                className='bg-brand text-brand-foreground cyj-cta-glow inline-flex h-11 items-center justify-center rounded-[10px] text-sm font-semibold transition-all hover:brightness-105 active:opacity-90'
               >
                 {isAuthenticated ? t('Go to Dashboard') : t('Sign in')}
               </Link>

@@ -248,10 +248,10 @@ export function RechargeFormCard({
                           key={preset.value}
                           variant='outline'
                           className={cn(
-                            'flex min-h-16 flex-col items-start rounded-lg px-3 py-2.5 text-left whitespace-normal sm:min-h-[72px] sm:p-4',
+                            'flex min-h-16 flex-col items-start rounded-xl px-3 py-2.5 text-left whitespace-normal transition-all sm:min-h-[72px] sm:p-4',
                             selectedPreset === preset.value
-                              ? 'border-foreground bg-foreground/5 dark:border-foreground dark:bg-foreground/10'
-                              : 'border-muted'
+                              ? 'border-brand bg-brand-soft/65 ring-brand/25 ring-1 dark:bg-brand/15'
+                              : 'border-border/80 hover:border-brand/45'
                           )}
                           onClick={() => onSelectPreset(preset)}
                         >
