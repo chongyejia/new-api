@@ -16,129 +16,35 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { useMemo } from 'react'
-import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { ArrowRight, Sparkles } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { AnimateInView } from '@/components/animate-in-view'
-import { getPricing } from '@/features/pricing/api'
 import {
   calculateTokenPrice,
   stripTrailingZeros,
 } from '@/features/pricing/lib/price'
-import type { PricingModel, PricingVendor } from '@/features/pricing/types'
 import { useSystemConfig } from '@/hooks/use-system-config'
 import { formatBillingCurrencyFromUSD } from '@/lib/currency'
 import { getLobeIcon } from '@/lib/lobe-icon'
 
-const FEATURED_MODEL_PREFIXES = [
-  'claude-',
-  'gpt-',
-  'gemini-',
-  'deepseek-',
-  'qwen',
-] as const
-
-const FEATURED_ROW_COUNT = 5
-
-function selectFeaturedModels(models: PricingModel[]): PricingModel[] {
-  const tokenModels = models.filter(
-    (m) =>
-      m.quota_type === 0 &&
-      typeof m.model_ratio === 'number' &&
-      m.model_ratio > 0
-  )
-  const candidates = tokenModels.length > 0 ? tokenModels : models
-
-  const picked: PricingModel[] = []
-  const pickedNames = new Set<string>()
-
-  for (const prefix of FEATURED_MODEL_PREFIXES) {
-    const match = candidates.find(
-      (m) =>
-        !pickedNames.has(m.model_name) &&
-        m.model_name.toLowerCase().includes(prefix)
-    )
-    if (match) {
-      picked.push(match)
-      pickedNames.add(match.model_name)
-    }
-    if (picked.length >= FEATURED_ROW_COUNT) break
-  }
-
-  for (const model of candidates) {
-    if (picked.length >= FEATURED_ROW_COUNT) break
-    if (!pickedNames.has(model.model_name)) {
-      picked.push(model)
-      pickedNames.add(model.model_name)
-    }
-  }
-
-  return picked
-}
+import { inferCatalogIconKey, useHomeCatalog } from '../../lib/home-catalog'
 
 function formatPricePerMillion(usdPrice: number): string {
   if (!Number.isFinite(usdPrice) || usdPrice < 0) return '-'
   return stripTrailingZeros(formatBillingCurrencyFromUSD(usdPrice))
 }
 
-function resolveModelIcon(
-  model: PricingModel,
-  vendorMap: Map<number, PricingVendor>
-) {
-  const vendor = model.vendor_id ? vendorMap.get(model.vendor_id) : undefined
-  if (vendor?.icon) {
-    const rendered = getLobeIcon(vendor.icon, 18)
-    if (rendered) return rendered
-  }
-  const lower = `${model.vendor_name ?? ''} ${model.model_name}`.toLowerCase()
-  if (lower.includes('claude') || lower.includes('anthropic')) {
-    return getLobeIcon('Claude.Color', 18)
-  }
-  if (lower.includes('gemini') || lower.includes('google')) {
-    return getLobeIcon('Gemini.Color', 18)
-  }
-  if (lower.includes('deepseek')) {
-    return getLobeIcon('DeepSeek.Color', 18)
-  }
-  if (lower.includes('qwen') || lower.includes('alibaba')) {
-    return getLobeIcon('Qwen.Color', 18)
-  }
-  if (lower.includes('gpt') || lower.includes('openai')) {
-    return getLobeIcon('OpenAI', 18)
-  }
-  return <Sparkles className='text-primary size-4' aria-hidden='true' />
-}
-
 export function PricingShowcase() {
   const { t } = useTranslation()
   const { systemName } = useSystemConfig()
+  const catalog = useHomeCatalog()
 
-  const { data } = useQuery({
-    queryKey: ['home-pricing-preview'],
-    queryFn: getPricing,
-    staleTime: 5 * 60 * 1000,
-    retry: false,
-  })
-
-  const { featured, totalCount, groupRatio, vendorMap } = useMemo(() => {
-    const list = Array.isArray(data?.data) ? data.data : []
-    const vMap = new Map<number, PricingVendor>()
-    if (Array.isArray(data?.vendors)) {
-      for (const vendor of data.vendors) {
-        vMap.set(vendor.id, vendor)
-      }
-    }
-    const ratio = data?.group_ratio?.default ?? 1
-    return {
-      featured: selectFeaturedModels(list),
-      totalCount: list.length,
-      groupRatio: ratio,
-      vendorMap: vMap,
-    }
-  }, [data])
+  const featured = catalog.featuredPricingModels
+  const totalCount = catalog.modelCount
+  const groupRatio = catalog.defaultGroupRatio
+  const vendorMap = catalog.vendorMap
 
   if (featured.length === 0) {
     return null
@@ -190,6 +96,10 @@ export function PricingShowcase() {
               const vendorName = vendor?.name || model.vendor_name || ''
               const endpointList = model.supported_endpoint_types ?? []
               const endpoints = endpointList.slice(0, 3) // allow-hardcoded-limit: 首页定价行最多展示 3 个协议徽标防止换行溢出
+              const iconNode = getLobeIcon(
+                inferCatalogIconKey(model, vendorMap),
+                18
+              ) || <Sparkles className='text-primary size-4' aria-hidden='true' />
 
               return (
                 <Link
@@ -200,7 +110,7 @@ export function PricingShowcase() {
                   {/* Model identity */}
                   <div className='flex min-w-0 items-center gap-3'>
                     <div className='border-border/75 bg-panel flex size-9 shrink-0 items-center justify-center rounded-xl border'>
-                      {resolveModelIcon(model, vendorMap)}
+                      {iconNode}
                     </div>
                     <div className='min-w-0'>
                       <div className='flex items-center gap-2'>

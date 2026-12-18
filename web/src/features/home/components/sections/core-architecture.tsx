@@ -17,7 +17,6 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { useCallback, useRef, useState, type ReactNode } from 'react'
-import { Claude, DeepSeek, Gemini, Kimi, OpenAI, Qwen } from '@lobehub/icons'
 import {
   motion,
   useMotionValueEvent,
@@ -29,7 +28,10 @@ import {
 import { useTranslation } from 'react-i18next'
 
 import { useSystemConfig } from '@/hooks/use-system-config'
+import { getLobeIcon } from '@/lib/lobe-icon'
 import { cn } from '@/lib/utils'
+
+import { useHomeCatalog } from '../../lib/home-catalog'
 
 type StageIndex = 0 | 1 | 2
 
@@ -50,7 +52,7 @@ const CORE_STAGES: CoreStageConfig[] = [
     tagKey: 'Aggregate',
     headlineKey: 'Aggregate, do not switch',
     descKey:
-      'Converge OpenAI, Claude, Gemini, DeepSeek, and 100+ models into one standard endpoint and single API key.',
+      'Converge {{vendors}} providers and {{models}} live models into one standard endpoint and single API key.',
     telemetry: 'OpenAI · Anthropic · Gemini -> /v1/*',
     scrollAnchor: 0.14,
   },
@@ -76,10 +78,8 @@ const CORE_STAGES: CoreStageConfig[] = [
   },
 ]
 
-interface ConvergingModelChip {
+interface ConvergingChipLayout {
   id: string
-  label: string
-  icon: ReactNode
   baseClass: string
   startX: number
   startY: number
@@ -87,11 +87,14 @@ interface ConvergingModelChip {
   endY: number
 }
 
-const CONVERGING_CHIPS: ConvergingModelChip[] = [
+interface ConvergingModelChip extends ConvergingChipLayout {
+  label: string
+  icon: ReactNode
+}
+
+const CONVERGING_LAYOUTS: readonly ConvergingChipLayout[] = [
   {
     id: 'gpt',
-    label: 'GPT-4.1',
-    icon: <OpenAI size={14} />,
     baseClass: 'top-[12%] left-[8%]',
     startX: -48,
     startY: -26,
@@ -100,8 +103,6 @@ const CONVERGING_CHIPS: ConvergingModelChip[] = [
   },
   {
     id: 'qwen',
-    label: 'Qwen 3 Max',
-    icon: <Qwen.Color size={14} />,
     baseClass: 'top-[4%] left-[26%]',
     startX: -20,
     startY: -44,
@@ -110,8 +111,6 @@ const CONVERGING_CHIPS: ConvergingModelChip[] = [
   },
   {
     id: 'claude',
-    label: 'Claude Sonnet 4.5',
-    icon: <Claude.Color size={14} />,
     baseClass: 'top-[22%] right-[6%]',
     startX: 52,
     startY: -18,
@@ -120,8 +119,6 @@ const CONVERGING_CHIPS: ConvergingModelChip[] = [
   },
   {
     id: 'deepseek',
-    label: 'DeepSeek V3.2',
-    icon: <DeepSeek.Color size={14} />,
     baseClass: 'bottom-[24%] left-[7%]',
     startX: -46,
     startY: 24,
@@ -130,8 +127,6 @@ const CONVERGING_CHIPS: ConvergingModelChip[] = [
   },
   {
     id: 'gemini',
-    label: 'Gemini 2.5 Pro',
-    icon: <Gemini.Color size={14} />,
     baseClass: 'bottom-[18%] right-[9%]',
     startX: 46,
     startY: 28,
@@ -140,8 +135,6 @@ const CONVERGING_CHIPS: ConvergingModelChip[] = [
   },
   {
     id: 'kimi',
-    label: 'Kimi K2',
-    icon: <Kimi.Color size={14} />,
     baseClass: 'top-[6%] right-[25%]',
     startX: 22,
     startY: -40,
@@ -200,6 +193,7 @@ function ConvergingChipItem(props: {
 export function CoreArchitecture() {
   const { t } = useTranslation()
   const { logo, systemName } = useSystemConfig()
+  const catalog = useHomeCatalog()
   const prefersReducedMotion = Boolean(useReducedMotion())
   const containerRef = useRef<HTMLDivElement>(null)
 
@@ -252,6 +246,17 @@ export function CoreArchitecture() {
     [prefersReducedMotion]
   )
 
+  const convergingChips: ConvergingModelChip[] = CONVERGING_LAYOUTS.map(
+    (layout) => {
+      const live = catalog.convergingModels.find((m) => m.id === layout.id)
+      return {
+        ...layout,
+        label: live?.modelName ?? layout.id,
+        icon: getLobeIcon(live?.iconKey ?? 'OpenAI', 14),
+      }
+    }
+  )
+
   const currentStage = CORE_STAGES[activeStage]
   const coreLabel = `${(systemName || 'GATEWAY').toUpperCase()} CORE`
 
@@ -263,7 +268,7 @@ export function CoreArchitecture() {
       <div className='mx-auto flex max-w-6xl flex-col items-center justify-center px-6 py-20 md:sticky md:top-14 md:h-[calc(100svh-3.5rem)] md:py-10'>
         {/* Interactive sticky viewport canvas with converging model chips */}
         <div className='relative flex w-full flex-col items-center justify-center'>
-          {CONVERGING_CHIPS.map((chip) => (
+          {convergingChips.map((chip) => (
             <ConvergingChipItem
               key={chip.id}
               chip={chip}
@@ -412,7 +417,10 @@ export function CoreArchitecture() {
                 {t(currentStage.headlineKey)}
               </h2>
               <p className='text-muted-foreground mt-3 text-sm leading-relaxed sm:text-[15px]'>
-                {t(currentStage.descKey)}
+                {t(currentStage.descKey, {
+                  vendors: catalog.vendorCount,
+                  models: catalog.modelCount,
+                })}
               </p>
             </motion.div>
           </div>

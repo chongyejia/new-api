@@ -16,29 +16,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { useRef, type ReactNode } from 'react'
-import {
-  Bedrock,
-  Claude,
-  Cohere,
-  DeepSeek,
-  Doubao,
-  Flux,
-  Gemini,
-  Grok,
-  Kimi,
-  Meta,
-  Midjourney,
-  Minimax,
-  Mistral,
-  OpenAI,
-  Perplexity,
-  Qwen,
-  Suno,
-  VertexAI,
-  Volcengine,
-  Zhipu,
-} from '@lobehub/icons'
+import { useRef } from 'react'
 import { Link } from '@tanstack/react-router'
 import {
   motion,
@@ -48,165 +26,15 @@ import {
   useTransform,
 } from 'motion/react'
 
+import { getLobeIcon } from '@/lib/lobe-icon'
+
+import { useHomeCatalog, type CatalogModelPill } from '../../lib/home-catalog'
+
 interface StatsProps {
   className?: string
 }
 
-interface MarqueeProvider {
-  id: string
-  name: string
-  vendor: string
-  tag: string
-  icon: ReactNode
-}
-
-const MARQUEE_ROW_ONE: MarqueeProvider[] = [
-  {
-    id: 'openai',
-    name: 'GPT-4.1',
-    vendor: 'OpenAI',
-    tag: 'CHAT',
-    icon: <OpenAI size={15} />,
-  },
-  {
-    id: 'claude',
-    name: 'Claude Sonnet 4.5',
-    vendor: 'Anthropic',
-    tag: 'CODE',
-    icon: <Claude.Color size={15} />,
-  },
-  {
-    id: 'gemini',
-    name: 'Gemini 2.5 Pro',
-    vendor: 'Google',
-    tag: 'MULTI',
-    icon: <Gemini.Color size={15} />,
-  },
-  {
-    id: 'deepseek',
-    name: 'DeepSeek V3.2',
-    vendor: 'DeepSeek',
-    tag: 'REASON',
-    icon: <DeepSeek.Color size={15} />,
-  },
-  {
-    id: 'qwen',
-    name: 'Qwen 3 Max',
-    vendor: 'Alibaba',
-    tag: 'CHAT',
-    icon: <Qwen.Color size={15} />,
-  },
-  {
-    id: 'doubao',
-    name: 'Doubao Seed',
-    vendor: 'ByteDance',
-    tag: 'MULTI',
-    icon: <Doubao.Color size={15} />,
-  },
-  {
-    id: 'kimi',
-    name: 'Kimi K2',
-    vendor: 'Moonshot',
-    tag: 'LONG',
-    icon: <Kimi.Color size={15} />,
-  },
-  {
-    id: 'zhipu',
-    name: 'GLM-4.7',
-    vendor: 'Zhipu',
-    tag: 'CHAT',
-    icon: <Zhipu.Color size={15} />,
-  },
-  {
-    id: 'minimax',
-    name: 'MiniMax',
-    vendor: 'MiniMax',
-    tag: 'AUDIO',
-    icon: <Minimax.Color size={15} />,
-  },
-  {
-    id: 'grok',
-    name: 'Grok 3',
-    vendor: 'xAI',
-    tag: 'CHAT',
-    icon: <Grok size={15} />,
-  },
-]
-
-const MARQUEE_ROW_TWO: MarqueeProvider[] = [
-  {
-    id: 'meta',
-    name: 'Llama 4',
-    vendor: 'Meta',
-    tag: 'OPEN',
-    icon: <Meta.Color size={15} />,
-  },
-  {
-    id: 'mistral',
-    name: 'Mistral Large',
-    vendor: 'Mistral',
-    tag: 'CHAT',
-    icon: <Mistral.Color size={15} />,
-  },
-  {
-    id: 'cohere',
-    name: 'Command R+',
-    vendor: 'Cohere',
-    tag: 'EMBED',
-    icon: <Cohere.Color size={15} />,
-  },
-  {
-    id: 'perplexity',
-    name: 'Sonar Pro',
-    vendor: 'Perplexity',
-    tag: 'SEARCH',
-    icon: <Perplexity.Color size={15} />,
-  },
-  {
-    id: 'midjourney',
-    name: 'Midjourney',
-    vendor: 'MJ',
-    tag: 'IMG',
-    icon: <Midjourney size={15} />,
-  },
-  {
-    id: 'flux',
-    name: 'FLUX Pro',
-    vendor: 'BFL',
-    tag: 'IMG',
-    icon: <Flux size={15} />,
-  },
-  {
-    id: 'suno',
-    name: 'Suno',
-    vendor: 'Suno',
-    tag: 'MUSIC',
-    icon: <Suno size={15} />,
-  },
-  {
-    id: 'vertex',
-    name: 'Vertex AI',
-    vendor: 'GCP',
-    tag: 'CLOUD',
-    icon: <VertexAI.Color size={15} />,
-  },
-  {
-    id: 'bedrock',
-    name: 'Bedrock',
-    vendor: 'AWS',
-    tag: 'CLOUD',
-    icon: <Bedrock.Color size={15} />,
-  },
-  {
-    id: 'volcengine',
-    name: 'Volcengine',
-    vendor: 'Ark',
-    tag: 'CLOUD',
-    icon: <Volcengine.Color size={15} />,
-  },
-]
-
-function MarqueeRow(props: { items: MarqueeProvider[]; reverse?: boolean }) {
+function MarqueeRow(props: { items: CatalogModelPill[]; reverse?: boolean }) {
   return (
     <div className='cyj-marquee fade-x overflow-hidden py-1.5'>
       <div
@@ -224,13 +52,13 @@ function MarqueeRow(props: { items: MarqueeProvider[]; reverse?: boolean }) {
               className='group border-border/80 bg-card/80 text-foreground/90 hover:border-brand/55 hover:bg-brand-soft/45 hover:text-foreground inline-flex shrink-0 items-center gap-2 rounded-full border px-4 py-1.5 text-xs font-medium backdrop-blur-xs transition-all duration-200'
             >
               <span className='flex size-4 shrink-0 items-center justify-center'>
-                {provider.icon}
+                {getLobeIcon(provider.iconKey, 15)}
               </span>
-              <span className='font-semibold whitespace-nowrap'>
-                {provider.name}
+              <span className='font-mono font-semibold whitespace-nowrap'>
+                {provider.modelName}
               </span>
               <span className='text-muted-foreground/75 text-[11px] whitespace-nowrap'>
-                {provider.vendor}
+                {provider.vendorName}
               </span>
               <span className='border-border/70 bg-panel/80 text-primary rounded-full border px-1.5 py-0.2 font-mono text-[9.5px] font-semibold tracking-wider uppercase'>
                 {provider.tag}
@@ -246,6 +74,7 @@ function MarqueeRow(props: { items: MarqueeProvider[]; reverse?: boolean }) {
 export function Stats(_props: StatsProps) {
   const containerRef = useRef<HTMLDivElement>(null)
   const prefersReducedMotion = useReducedMotion()
+  const catalog = useHomeCatalog()
 
   const { scrollYProgress } = useScroll({
     target: containerRef,
@@ -262,10 +91,10 @@ export function Stats(_props: StatsProps) {
     >
       <div className='space-y-2'>
         <motion.div style={prefersReducedMotion ? undefined : { x: rowOneX }}>
-          <MarqueeRow items={MARQUEE_ROW_ONE} />
+          <MarqueeRow items={catalog.marqueeRowOne} />
         </motion.div>
         <motion.div style={prefersReducedMotion ? undefined : { x: rowTwoX }}>
-          <MarqueeRow items={MARQUEE_ROW_TWO} reverse />
+          <MarqueeRow items={catalog.marqueeRowTwo} reverse />
         </motion.div>
       </div>
     </div>

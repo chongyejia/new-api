@@ -20,6 +20,7 @@ import i18n from 'i18next'
 import LanguageDetector from 'i18next-browser-languagedetector'
 import { initReactI18next } from 'react-i18next'
 
+import { withBrandOverlays } from './brand-overlays'
 import { convertDetectedLanguage } from './languages'
 import en from './locales/en.json'
 import fr from './locales/fr.json'
@@ -29,7 +30,7 @@ import vi from './locales/vi.json'
 import zhTW from './locales/zh-TW.json'
 import zhCN from './locales/zh.json'
 
-export const resources = {
+export const resources = withBrandOverlays({
   en,
   zhCN,
   fr,
@@ -37,7 +38,7 @@ export const resources = {
   ja,
   vi,
   zhTW,
-} as const
+})
 
 i18n
   .use(LanguageDetector)

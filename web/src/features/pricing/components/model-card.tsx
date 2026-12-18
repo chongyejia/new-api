@@ -397,21 +397,25 @@ export const ModelCard = memo(function ModelCard(props: ModelCardProps) {
           </dl>
         )}
       </CardContent>
-      <CardFooter className='mt-auto border-0 bg-transparent pt-0'>
+      <CardFooter className='mt-auto flex-col items-stretch gap-2 border-0 bg-transparent pt-0 pb-3'>
         <ModelPerfBadge
           perf={props.perf}
-          className='border-border/60 border-t pt-2'
-        >
+          className='border-border/60 border-t pt-2.5'
+        />
+        <div className='border-border/40 flex items-center justify-between gap-2 border-t pt-2'>
+          <span className='text-muted-foreground/75 truncate font-mono text-[11px]'>
+            {endpoints[0] || 'openai'}
+          </span>
           <Button
             variant='ghost'
             size='sm'
-            className='text-muted-foreground hover:text-primary'
+            className='text-muted-foreground hover:text-primary h-7 shrink-0 px-2 text-xs whitespace-nowrap'
             onClick={() => props.onClick(props.model.model_name || '')}
           >
             {t('Details')}
             <ChevronRight aria-hidden className='size-3.5' />
           </Button>
-        </ModelPerfBadge>
+        </div>
       </CardFooter>
     </Card>
   )

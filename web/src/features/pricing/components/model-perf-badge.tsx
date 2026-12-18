@@ -79,21 +79,18 @@ export const ModelPerfBadge = memo(function ModelPerfBadge(
   return (
     <div
       aria-label={t('Performance metrics for the last 24 hours')}
-      className={cn(
-        'flex w-full min-w-0 items-center justify-between gap-3',
-        props.className
-      )}
+      className={cn('w-full min-w-0', props.className)}
     >
-      <dl className='flex min-w-0 items-start gap-5 text-xs tabular-nums'>
-        <div className='w-24 shrink-0'>
+      <dl className='grid w-full min-w-0 grid-cols-[minmax(0,1fr)_auto_auto] items-end gap-x-4 text-xs tabular-nums'>
+        <div className='min-w-0'>
           <dt
             title={t(
               'Success rate excludes business rejections and includes the current partial hour.'
             )}
-            className='text-muted-foreground flex items-center justify-between gap-1 text-[11px] leading-4'
+            className='text-muted-foreground flex items-center justify-between gap-2 text-[11px] leading-4'
           >
-            <span>{t('Status')}</span>
-            <span className='font-mono'>
+            <span className='whitespace-nowrap'>{t('Status')}</span>
+            <span className='font-mono whitespace-nowrap'>
               {hasSuccessRate ? `${successRate.toFixed(2)}%` : '—'}
             </span>
           </dt>
@@ -101,7 +98,7 @@ export const ModelPerfBadge = memo(function ModelPerfBadge(
             role='img'
             aria-label={statusLabel}
             title={statusLabel}
-            className='mt-1 flex h-3 w-24 items-center gap-px'
+            className='mt-1 flex h-3 w-full max-w-28 items-center gap-px overflow-hidden'
           >
             {statusSamples.length > 0 ? (
               statusSamples.map((sample) => (
@@ -119,16 +116,16 @@ export const ModelPerfBadge = memo(function ModelPerfBadge(
             )}
           </dd>
         </div>
-        <div title={t('Average latency')} className='shrink-0'>
-          <dt className='text-muted-foreground text-[11px] leading-4'>
+        <div title={t('Average latency')} className='shrink-0 text-right'>
+          <dt className='text-muted-foreground text-[11px] leading-4 whitespace-nowrap'>
             {t('Latency short')}
           </dt>
           <dd className='mt-1 font-mono whitespace-nowrap'>
             {latencyText === '—' ? '—s' : latencyText}
           </dd>
         </div>
-        <div title={t('Throughput')} className='shrink-0'>
-          <dt className='text-muted-foreground text-[11px] leading-4'>
+        <div title={t('Throughput')} className='shrink-0 text-right'>
+          <dt className='text-muted-foreground text-[11px] leading-4 whitespace-nowrap'>
             {t('Throughput short')}
           </dt>
           <dd className='mt-1 font-mono whitespace-nowrap'>
@@ -136,7 +133,6 @@ export const ModelPerfBadge = memo(function ModelPerfBadge(
           </dd>
         </div>
       </dl>
-      {props.children}
     </div>
   )
 })

@@ -57,8 +57,13 @@ stages:
                   echo "checked-out source commit drifted from EXPECTED_SOURCE_COMMIT" >&2
                   exit 2
                 fi
+                upstream_ver="$(tr -d '\r\n ' < deploy/cyj/UPSTREAM_VERSION)"
+                if test -z "$upstream_ver"; then
+                  echo "deploy/cyj/UPSTREAM_VERSION must not be empty" >&2
+                  exit 2
+                fi
                 short_sha="$(printf '%s' "$source_commit" | cut -c1-9)"
-                printf 'v1.0.0-rc.53+cyj.%s\n' "$short_sha" > VERSION
+                printf '%s+cyj.%s\n' "$upstream_ver" "$short_sha" > VERSION
           docker_build_step:
             step: ACRDockerBuild
             name: Build new-api image

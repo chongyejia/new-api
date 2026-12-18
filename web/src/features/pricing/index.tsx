@@ -32,9 +32,20 @@ import {
   ModelCardGrid,
   ModelDetailsDrawer,
 } from './components'
-import { EXCLUDED_GROUPS, VIEW_MODES } from './constants'
+import { EXCLUDED_GROUPS, FILTER_ALL, VIEW_MODES } from './constants'
 import { useFilters } from './hooks/use-filters'
 import { usePricingData } from './hooks/use-pricing-data'
+import { parseTags } from './lib/filters'
+import { cn } from '@/lib/utils'
+
+const MODALITY_TAG_ORDER = [
+  '对话',
+  '推理',
+  '视觉理解',
+  '图像生成',
+  '视频生成',
+  '语音合成',
+] as const
 
 export function Pricing() {
   const { t } = useTranslation()
@@ -105,6 +116,20 @@ export function Pricing() {
       ),
     [usableGroup]
   )
+
+  const modalityPills = useMemo(() => {
+    const tagSet = new Set(availableTags)
+    const counts = new Map<string, number>()
+    for (const model of models || []) {
+      for (const tag of parseTags(model.tags)) {
+        counts.set(tag, (counts.get(tag) ?? 0) + 1)
+      }
+    }
+    return MODALITY_TAG_ORDER.filter((tag) => tagSet.has(tag)).map((tag) => ({
+      tag,
+      count: counts.get(tag) ?? 0,
+    }))
+  }, [availableTags, models])
 
   const handleClearAll = useCallback(() => {
     clearFilters()
@@ -190,6 +215,54 @@ export function Pricing() {
               )}
               className='mx-auto mt-4 max-w-2xl sm:mt-6'
             />
+            {modalityPills.length > 0 && (
+              <div
+                role='group'
+                aria-label={t('Modality filter')}
+                className='mx-auto mt-3.5 flex max-w-2xl flex-wrap items-center justify-center gap-2'
+              >
+                <button
+                  type='button'
+                  aria-pressed={tagFilter === FILTER_ALL}
+                  onClick={() => setTagFilter(FILTER_ALL)}
+                  className={cn(
+                    'inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium whitespace-nowrap transition-colors',
+                    tagFilter === FILTER_ALL
+                      ? 'border-brand bg-brand-soft/85 text-primary font-semibold'
+                      : 'border-border/80 bg-card/75 text-muted-foreground hover:border-brand/45 hover:text-foreground'
+                  )}
+                >
+                  <span>{t('All modalities')}</span>
+                  <span className='font-mono text-[11px] opacity-75 tabular-nums'>
+                    {models?.length || 0}
+                  </span>
+                </button>
+                {modalityPills.map((item) => {
+                  const active = tagFilter === item.tag
+                  return (
+                    <button
+                      key={item.tag}
+                      type='button'
+                      aria-pressed={active}
+                      onClick={() =>
+                        setTagFilter(active ? FILTER_ALL : item.tag)
+                      }
+                      className={cn(
+                        'inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium whitespace-nowrap transition-colors',
+                        active
+                          ? 'border-brand bg-brand-soft/85 text-primary font-semibold'
+                          : 'border-border/80 bg-card/75 text-muted-foreground hover:border-brand/45 hover:text-foreground'
+                      )}
+                    >
+                      <span>{item.tag}</span>
+                      <span className='font-mono text-[11px] opacity-75 tabular-nums'>
+                        {item.count}
+                      </span>
+                    </button>
+                  )
+                })}
+              </div>
+            )}
           </header>
 
           <div className='grid gap-4 xl:grid-cols-[280px_minmax(0,1fr)]'>

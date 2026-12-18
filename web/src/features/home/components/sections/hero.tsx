@@ -16,8 +16,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { useCallback, useEffect, useRef, type PointerEvent, type ReactNode } from 'react'
-import { Claude, DeepSeek, Gemini, Kimi, OpenAI, Qwen } from '@lobehub/icons'
+import { useCallback, useEffect, useRef, type PointerEvent } from 'react'
 import { Link } from '@tanstack/react-router'
 import { ArrowRight, BookOpen } from 'lucide-react'
 import {
@@ -33,8 +32,10 @@ import { useTranslation } from 'react-i18next'
 import { CopyButton } from '@/components/copy-button'
 import { Button } from '@/components/ui/button'
 import { useStatus } from '@/hooks/use-status'
+import { getLobeIcon } from '@/lib/lobe-icon'
 import { cn } from '@/lib/utils'
 
+import { useHomeCatalog } from '../../lib/home-catalog'
 import { HeroParticleCanvas } from '../hero-particle-canvas'
 
 interface HeroProps {
@@ -49,9 +50,9 @@ interface CounterProps {
 }
 
 function HeroMetricCounter(props: CounterProps) {
-  const { end, suffix = '', duration = 1500 } = props
+  const { end, suffix = '', duration = 1200 } = props
   const ref = useRef<HTMLSpanElement>(null)
-  const startedRef = useRef(false)
+  const prevEndRef = useRef(0)
 
   useEffect(() => {
     const el = ref.current
@@ -59,20 +60,23 @@ function HeroMetricCounter(props: CounterProps) {
 
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
     if (mq.matches) {
+      prevEndRef.current = end
       el.textContent = `${end.toLocaleString()}${suffix}`
       return
     }
 
-    if (startedRef.current) return
-    startedRef.current = true
+    const from = prevEndRef.current
     const start = performance.now()
     let rafId = 0
     const step = (now: number) => {
       const progress = Math.min((now - start) / duration, 1)
       const eased = 1 - Math.pow(1 - progress, 3)
-      el.textContent = `${Math.round(eased * end).toLocaleString()}${suffix}`
+      const value = Math.round(from + (end - from) * eased)
+      el.textContent = `${value.toLocaleString()}${suffix}`
       if (progress < 1) {
         rafId = requestAnimationFrame(step)
+      } else {
+        prevEndRef.current = end
       }
     }
     rafId = requestAnimationFrame(step)
@@ -81,72 +85,52 @@ function HeroMetricCounter(props: CounterProps) {
 
   return (
     <span ref={ref} className='tabular-nums'>
-      0{suffix}
+      {end.toLocaleString()}
+      {suffix}
     </span>
   )
 }
 
-interface FloatingModelPill {
+interface FloatingSlotLayout {
   id: string
-  model: string
-  meta: string
-  icon: ReactNode
   positionClass: string
   depth: 'near' | 'mid' | 'far'
   floatClass: string
 }
 
-const FLOATING_MODELS: FloatingModelPill[] = [
+const FLOATING_LAYOUTS: readonly FloatingSlotLayout[] = [
   {
     id: 'deepseek',
-    model: 'deepseek-v3.2',
-    meta: 'SSE · reasoning',
-    icon: <DeepSeek.Color size={16} />,
     positionClass: 'top-[28%] left-[4%] hidden lg:flex',
     depth: 'near',
     floatClass: 'cyj-float-a',
   },
   {
     id: 'claude',
-    model: 'claude-sonnet-4-5',
-    meta: '/v1/messages',
-    icon: <Claude.Color size={16} />,
     positionClass: 'top-[26%] right-[4%] hidden lg:flex',
     depth: 'near',
     floatClass: 'cyj-float-b',
   },
   {
     id: 'gpt',
-    model: 'gpt-4.1',
-    meta: '/v1/responses',
-    icon: <OpenAI size={15} />,
     positionClass: 'top-[14%] left-[21%] hidden xl:flex',
     depth: 'mid',
     floatClass: 'cyj-float-c',
   },
   {
     id: 'gemini',
-    model: 'gemini-2.5-pro',
-    meta: 'multimodal',
-    icon: <Gemini.Color size={15} />,
     positionClass: 'top-[15%] right-[20%] hidden xl:flex',
     depth: 'mid',
     floatClass: 'cyj-float-a',
   },
   {
     id: 'qwen',
-    model: 'qwen3-max',
-    meta: 'chat · tool',
-    icon: <Qwen.Color size={15} />,
     positionClass: 'bottom-[24%] left-[10%] hidden xl:flex',
     depth: 'far',
     floatClass: 'cyj-float-b',
   },
   {
     id: 'kimi',
-    model: 'kimi-k2',
-    meta: 'long-context',
-    icon: <Kimi.Color size={15} />,
     positionClass: 'bottom-[23%] right-[10%] hidden xl:flex',
     depth: 'far',
     floatClass: 'cyj-float-c',
@@ -164,6 +148,7 @@ function resolveGatewayBaseUrl(serverAddress?: string): string {
 export function Hero(props: HeroProps) {
   const { t } = useTranslation()
   const { status } = useStatus()
+  const catalog = useHomeCatalog()
   const prefersReducedMotion = useReducedMotion()
   const sectionRef = useRef<HTMLElement>(null)
 
@@ -224,10 +209,20 @@ export function Hero(props: HeroProps) {
     pointerY.set(0)
   }, [pointerX, pointerY])
 
+  const floatingModels = FLOATING_LAYOUTS.map((layout) => {
+    const live = catalog.floatingModels.find((m) => m.id === layout.id)
+    return {
+      ...layout,
+      model: live?.modelName ?? layout.id,
+      meta: live?.meta ?? 'openai',
+      icon: getLobeIcon(live?.iconKey ?? 'OpenAI', layout.depth === 'near' ? 16 : 15),
+    }
+  })
+
   const stats = [
-    { end: 50, suffix: '+', label: t('upstream services integrated') },
-    { end: 100, suffix: '+', label: t('model billing support') },
-    { end: 50, suffix: '+', label: t('compatible API routes') },
+    { end: catalog.vendorCount, suffix: '', label: t('curated model vendors') },
+    { end: catalog.modelCount, suffix: '', label: t('live curated models') },
+    { end: 4, suffix: '', label: t('unified protocol endpoints') },
     { end: 10, suffix: '+', label: t('scheduling controls') },
   ]
 
@@ -304,7 +299,7 @@ export function Hero(props: HeroProps) {
       </motion.div>
 
       {/* Layer 2: Multi-depth scroll + pointer parallax floating model pills */}
-      {FLOATING_MODELS.map((chip) => {
+      {floatingModels.map((chip) => {
         let scrollYLayer = nearScrollY
         let pointerXLayer = nearPointerX
         let pointerYLayer = nearPointerY

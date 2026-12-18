@@ -3,6 +3,7 @@ data:
   FRONTEND_BASE_URL: https://aixhub.engine17.cn
   GIN_MODE: release
   PORT: '3000'
+  SESSION_COOKIE_SECURE: 'true'
   SQL_MAX_IDLE_CONNS: '10'
   SQL_MAX_LIFETIME: '60'
   SQL_MAX_OPEN_CONNS: '30'
