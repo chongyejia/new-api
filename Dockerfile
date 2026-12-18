@@ -1,5 +1,5 @@
 ARG BUN_IMAGE=registry.cn-shanghai.aliyuncs.com/chongyejia/base-bun:1.4.4
-ARG GOLANG_IMAGE=registry.cn-shanghai.aliyuncs.com/chongyejia/base-golang:1.26.10-alpine
+ARG GOLANG_IMAGE=registry.cn-shanghai.aliyuncs.com/chongyejia/base-golang:1.26.12-alpine
 ARG DEBIAN_IMAGE=registry.cn-shanghai.aliyuncs.com/chongyejia/base-debian:bookworm-slim
 
 FROM ${BUN_IMAGE} AS builder
