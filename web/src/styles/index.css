@@ -750,6 +750,105 @@ For commercial licensing, please contact support@quantumnous.com
   }
 }
 
+/* ── Chongyejia UI Primitive Seam (Candidate 2: zero-diff upstream primitives) ── */
+@layer components {
+  [data-slot='card'] {
+    border-radius: 1rem;
+    border: 1px solid var(--border);
+    --tw-ring-shadow: 0 0 #0000;
+    box-shadow: none;
+    transition:
+      border-color 200ms ease,
+      background-color 200ms ease,
+      box-shadow 200ms ease;
+  }
+
+  .dark [data-slot='card'] {
+    background-color: color-mix(in srgb, var(--card) 90%, transparent);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.04);
+  }
+
+  [data-slot='checkbox'][data-checked] {
+    border-color: var(--brand);
+    background-color: var(--brand);
+    color: var(--brand-foreground);
+  }
+
+  [data-slot='dialog-overlay'] {
+    background-color: rgb(0 0 0 / 0.45);
+  }
+
+  [data-slot='dialog-content'] {
+    border-radius: 1rem;
+    border: 1px solid var(--border);
+    --tw-ring-shadow: 0 0 #0000;
+    padding: 1.25rem;
+    box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.25);
+  }
+
+  .dark [data-slot='dialog-content'] {
+    box-shadow:
+      0 28px 80px -24px rgb(0 0 0 / 0.8),
+      inset 0 1px 0 rgb(255 255 255 / 0.04);
+  }
+
+  [data-slot='input'],
+  [data-slot='textarea'] {
+    border-radius: 10px;
+    background-color: var(--background);
+  }
+
+  [data-slot='input']:hover:not(:disabled),
+  [data-slot='textarea']:hover:not(:disabled) {
+    border-color: color-mix(in srgb, var(--brand) 40%, var(--border));
+  }
+
+  .dark [data-slot='input'],
+  .dark [data-slot='textarea'] {
+    background-color: color-mix(in srgb, var(--background) 65%, transparent);
+  }
+
+  [data-slot='progress-indicator'],
+  [data-slot='slider-range'],
+  [data-slot='switch'][data-checked] {
+    background-color: var(--brand);
+  }
+
+  [data-slot='sidebar-menu-button'] {
+    border-radius: 9px;
+  }
+
+  [data-slot='sidebar-menu-button'][data-active] {
+    font-weight: 600;
+    box-shadow: inset 2.5px 0 0 var(--brand);
+  }
+
+  [data-slot='table-row'] {
+    border-color: color-mix(in srgb, var(--border) 70%, transparent);
+  }
+
+  [data-slot='table-row'][data-state='selected'] {
+    background-color: var(--brand-soft);
+  }
+
+  [data-slot='table-head'] {
+    color: var(--muted-foreground);
+    font-size: 0.75rem;
+    letter-spacing: 0.025em;
+  }
+
+  .dark [data-slot='tabs-trigger'][data-active] {
+    border-color: color-mix(in srgb, var(--brand) 35%, transparent);
+    background-color: var(--brand-soft);
+    color: var(--primary);
+  }
+
+  [data-slot='tabs-trigger']::after {
+    background-color: var(--brand);
+    border-radius: 9999px;
+  }
+}
+
 /* ── Chongyejia Yellow VI × LoopToken surface & ambient system ── */
 @keyframes cyj-hero-sheen {
   0%,

@@ -65,13 +65,13 @@ export function FAQPanel() {
                 value={value}
                 className='border-border/60'
               >
-                <AccordionTrigger className='hover:text-primary py-3.5 text-start transition-colors hover:no-underline'>
+                <AccordionTrigger className='text-start hover:no-underline'>
                   <Markdown className='text-sm leading-relaxed font-semibold'>
                     {item.question}
                   </Markdown>
                 </AccordionTrigger>
-                <AccordionContent className='pb-4'>
-                  <Markdown className='text-muted-foreground text-sm leading-relaxed'>
+                <AccordionContent>
+                  <Markdown className='text-muted-foreground/60 text-sm'>
                     {item.answer}
                   </Markdown>
                 </AccordionContent>

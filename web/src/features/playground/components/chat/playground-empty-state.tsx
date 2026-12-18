@@ -46,7 +46,7 @@ export function PlaygroundEmptyState({
   return (
     <div className='flex min-h-[min(520px,calc(100svh-18rem))] items-center justify-center px-1 py-8 md:py-12'>
       <div className='grid w-full max-w-2xl gap-5 text-center'>
-        <div className='border-brand-border bg-brand-soft text-primary mx-auto flex size-12 items-center justify-center rounded-2xl border shadow-[0_8px_24px_-12px_rgb(255_191_0_/_0.45)]'>
+        <div className='bg-muted/50 text-muted-foreground mx-auto flex size-11 items-center justify-center rounded-xl border'>
           <MessageSquarePlusIcon className='size-5' aria-hidden='true' />
         </div>
 
@@ -61,18 +61,18 @@ export function PlaygroundEmptyState({
           </p>
         </div>
 
-        <div className='grid gap-2.5 sm:grid-cols-2'>
+        <div className='grid gap-2 sm:grid-cols-2'>
           {starterPrompts.map(({ icon: Icon, text }) => {
             const prompt = t(text)
 
             return (
               <Button
-                className='group hover:border-brand/50 hover:bg-brand-soft/35 h-auto min-h-12 justify-start gap-2.5 rounded-xl px-3.5 py-2.5 text-left whitespace-normal transition-colors'
+                className='h-auto min-h-11 justify-start gap-2 px-3 py-2.5 text-left whitespace-normal'
                 key={text}
                 onClick={() => onSelectPrompt(prompt)}
                 variant='outline'
               >
-                <Icon className='text-muted-foreground group-hover:text-primary size-4 transition-colors' />
+                <Icon className='text-muted-foreground size-4' />
                 <span>{prompt}</span>
               </Button>
             )

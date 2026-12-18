@@ -55,8 +55,8 @@ import { useLogsViewScope, type LogsViewAccess } from './usage-logs-provider'
 const route = getRouteApi('/_authenticated/usage-logs/$section')
 
 const logTypeRowTint: Record<number, string> = {
-  [LOG_TYPE_ENUM.ERROR]: 'bg-destructive/6 dark:bg-destructive/10',
-  [LOG_TYPE_ENUM.REFUND]: 'bg-info/6 dark:bg-info/10',
+  [LOG_TYPE_ENUM.ERROR]: 'bg-rose-50/40 dark:bg-rose-950/20',
+  [LOG_TYPE_ENUM.REFUND]: 'bg-blue-50/30 dark:bg-blue-950/15',
 }
 
 // A no-output upstream failure is tinted apart from ordinary errors.
@@ -64,7 +64,7 @@ const emptyFailureRowTint = 'bg-amber-50 dark:bg-amber-950/30'
 
 // Warning tint for logs where a quota conversion saturated (admin-only marker).
 // Takes precedence over the per-type tint since it flags a billing anomaly.
-const quotaSaturationRowTint = 'bg-brand-soft/55 dark:bg-brand/10'
+const quotaSaturationRowTint = 'bg-amber-50/60 dark:bg-amber-950/25'
 
 function getColumnVisibilityStorageKey(
   logCategory: LogCategory,
