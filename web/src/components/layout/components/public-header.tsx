@@ -27,6 +27,7 @@ import { ProfileDropdown } from '@/components/profile-dropdown'
 import { ThemeSwitch } from '@/components/theme-switch'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
+import { splitInternalHref } from '@/features/home/lib/home-catalog'
 import { SystemUpdateAction } from '@/features/system-update/system-update-action'
 import { useNotifications } from '@/hooks/use-notifications'
 import { useSystemConfig } from '@/hooks/use-system-config'
@@ -193,8 +194,17 @@ export function PublicHeader(props: PublicHeaderProps) {
       if (closeMobile) {
         setMobileOpen(false)
       }
+
+      if (!link.external) {
+        const target = splitInternalHref(link.href)
+        if (target.hash && pathname === target.to) {
+          document
+            .getElementById(target.hash)
+            ?.scrollIntoView({ behavior: 'smooth' })
+        }
+      }
     },
-    [t]
+    [pathname, t]
   )
 
   return (
@@ -268,10 +278,12 @@ export function PublicHeader(props: PublicHeaderProps) {
                     </a>
                   )
                 }
+                const internalTarget = splitInternalHref(link.href)
                 return (
                   <Link
                     key={`${link.title}:${link.href}`}
-                    to={link.href}
+                    to={internalTarget.to}
+                    hash={internalTarget.hash}
                     title={t(link.title)}
                     disabled={link.disabled}
                     onClick={(event) => handleNavLinkClick(event, link)}
@@ -404,10 +416,12 @@ export function PublicHeader(props: PublicHeaderProps) {
                   </a>
                 )
               }
+              const internalTarget = splitInternalHref(link.href)
               return (
                 <Link
                   key={`${link.title}:${link.href}`}
-                  to={link.href}
+                  to={internalTarget.to}
+                  hash={internalTarget.hash}
                   disabled={link.disabled}
                   onClick={(event) => handleNavLinkClick(event, link, true)}
                   className={linkClassName}

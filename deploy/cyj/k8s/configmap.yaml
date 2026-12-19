@@ -9,6 +9,7 @@ data:
   SQL_MAX_LIFETIME: '60'
   SQL_MAX_OPEN_CONNS: '30'
   SYNC_FREQUENCY: '600'
+  TRUSTED_PROXIES: 10.249.0.0/16,127.0.0.1/32
   TZ: Asia/Shanghai
 kind: ConfigMap
 metadata:

@@ -40,3 +40,8 @@ web/src/features/usage-logs/components/usage-logs-mobile-card.tsx
 web/src/features/usage-logs/components/usage-logs-table.tsx
 web/src/features/wallet/components/recharge-form-card.tsx
 web/src/features/wallet/components/wallet-stats-card.tsx
+
+# Candidate 6: absorbed titled-card header seam & unused payment integration boxes (3 files)
+web/src/components/ui/titled-card.tsx
+web/src/features/system-settings/integrations/payment-settings-section.tsx
+web/src/features/system-settings/integrations/waffo-pancake-settings-section.tsx

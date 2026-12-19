@@ -499,6 +499,42 @@ export function buildHomeCatalog(
   }
 }
 
+export const DEFAULT_INTERNAL_DOCS_HREF = '/#quickstart'
+
+const UPSTREAM_DEFAULT_DOCS_HOST = 'docs.newapi.pro'
+
+export interface ResolvedDocsLink {
+  href: string
+  external: boolean
+}
+
+export function resolveDocsLink(rawDocsLink?: string | null): ResolvedDocsLink {
+  const trimmed = rawDocsLink?.trim()
+  if (!trimmed) {
+    return { href: DEFAULT_INTERNAL_DOCS_HREF, external: false }
+  }
+  try {
+    const parsed = new URL(trimmed)
+    if (
+      parsed.hostname === UPSTREAM_DEFAULT_DOCS_HOST ||
+      parsed.hostname.endsWith(`.${UPSTREAM_DEFAULT_DOCS_HOST}`)
+    ) {
+      return { href: DEFAULT_INTERNAL_DOCS_HREF, external: false }
+    }
+    return { href: trimmed, external: true }
+  } catch {
+    return { href: trimmed, external: false }
+  }
+}
+
+export function splitInternalHref(href: string): { to: string; hash?: string } {
+  const hashIndex = href.indexOf('#')
+  if (hashIndex === -1) return { to: href }
+  const to = href.slice(0, hashIndex) || '/'
+  const hash = href.slice(hashIndex + 1)
+  return hash ? { to, hash } : { to }
+}
+
 export const HOME_CATALOG_QUERY_KEY = ['home-catalog'] as const
 
 export function useHomeCatalog(adapter: CatalogAdapter = getPricing): HomeCatalogView {

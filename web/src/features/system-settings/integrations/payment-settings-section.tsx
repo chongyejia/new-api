@@ -1397,24 +1397,24 @@ export function PaymentSettingsSection({
                   </p>
                 </div>
 
-                <div className='border-brand-border/75 bg-brand-soft/45 text-foreground dark:bg-card/85 rounded-xl border p-4 text-sm'>
-                  <p className='text-primary mb-2 font-semibold'>
+                <div className='rounded-md bg-blue-50 p-4 text-sm text-blue-900 dark:bg-blue-950 dark:text-blue-100'>
+                  <p className='mb-2 font-medium'>
                     {t('Webhook Configuration:')}
                   </p>
-                  <ul className='text-foreground/90 list-inside list-disc space-y-1.5'>
+                  <ul className='list-inside list-disc space-y-1'>
                     <li>
                       {t('Webhook URL:')}{' '}
-                      <code className='border-border/70 bg-panel text-primary rounded-md border px-1.5 py-0.5 font-mono text-xs'>
+                      <code className='rounded bg-blue-100 px-1 py-0.5 text-xs dark:bg-blue-900'>
                         {'<ServerAddress>/api/stripe/webhook'}
                       </code>
                     </li>
                     <li>
                       {t('Required events:')}{' '}
-                      <code className='border-border/70 bg-panel text-primary rounded-md border px-1.5 py-0.5 font-mono text-xs'>
+                      <code className='rounded bg-blue-100 px-1 py-0.5 text-xs dark:bg-blue-900'>
                         {t('checkout.session.completed')}
                       </code>{' '}
                       {t('and')}{' '}
-                      <code className='border-border/70 bg-panel text-primary rounded-md border px-1.5 py-0.5 font-mono text-xs'>
+                      <code className='rounded bg-blue-100 px-1 py-0.5 text-xs dark:bg-blue-900'>
                         {t('checkout.session.expired')}
                       </code>
                     </li>
@@ -1589,14 +1589,14 @@ export function PaymentSettingsSection({
                   </p>
                 </div>
 
-                <div className='border-brand-border/75 bg-brand-soft/45 text-foreground dark:bg-card/85 rounded-xl border p-4 text-sm'>
-                  <p className='text-primary mb-2 font-semibold'>
+                <div className='rounded-md bg-blue-50 p-4 text-sm text-blue-900 dark:bg-blue-950 dark:text-blue-100'>
+                  <p className='mb-2 font-medium'>
                     {t('Webhook Configuration:')}
                   </p>
-                  <ul className='text-foreground/90 list-inside list-disc space-y-1.5'>
+                  <ul className='list-inside list-disc space-y-1'>
                     <li>
                       {t('Webhook URL:')}{' '}
-                      <code className='border-border/70 bg-panel text-primary rounded-md border px-1.5 py-0.5 font-mono text-xs'>
+                      <code className='rounded bg-blue-100 px-1 py-0.5 text-xs dark:bg-blue-900'>
                         {'<ServerAddress>/api/creem/webhook'}
                       </code>
                     </li>

@@ -35,7 +35,11 @@ import { useStatus } from '@/hooks/use-status'
 import { getLobeIcon } from '@/lib/lobe-icon'
 import { cn } from '@/lib/utils'
 
-import { useHomeCatalog } from '../../lib/home-catalog'
+import {
+  resolveDocsLink,
+  splitInternalHref,
+  useHomeCatalog,
+} from '../../lib/home-catalog'
 import { HeroParticleCanvas } from '../hero-particle-canvas'
 
 interface HeroProps {
@@ -152,8 +156,7 @@ export function Hero(props: HeroProps) {
   const prefersReducedMotion = useReducedMotion()
   const sectionRef = useRef<HTMLElement>(null)
 
-  const docsUrl =
-    (status?.docs_link as string | undefined) || 'https://docs.newapi.pro'
+  const docsLink = resolveDocsLink(status?.docs_link as string | undefined)
   const apiBaseUrl = resolveGatewayBaseUrl(
     status?.server_address as string | undefined
   )
@@ -227,14 +230,13 @@ export function Hero(props: HeroProps) {
   ]
 
   const renderDocsButton = () => {
-    const isExternal = docsUrl.startsWith('http')
-    if (isExternal) {
+    if (docsLink.external) {
       return (
         <Button
           variant='ghost'
           className='text-muted-foreground hover:text-primary inline-flex h-11 items-center gap-1.5 rounded-[13px] px-4 text-sm font-medium'
           render={
-            <a href={docsUrl} target='_blank' rel='noopener noreferrer' />
+            <a href={docsLink.href} target='_blank' rel='noopener noreferrer' />
           }
         >
           <BookOpen className='size-4' />
@@ -242,11 +244,19 @@ export function Hero(props: HeroProps) {
         </Button>
       )
     }
+    const target = splitInternalHref(docsLink.href)
     return (
       <Button
         variant='ghost'
         className='text-muted-foreground hover:text-primary inline-flex h-11 items-center gap-1.5 rounded-[13px] px-4 text-sm font-medium'
-        render={<Link to={docsUrl} />}
+        onClick={() => {
+          if (target.hash) {
+            document
+              .getElementById(target.hash)
+              ?.scrollIntoView({ behavior: 'smooth' })
+          }
+        }}
+        render={<Link to={target.to} hash={target.hash} />}
       >
         <BookOpen className='size-4' />
         <span>{t('Docs')}</span>

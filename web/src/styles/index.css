@@ -768,6 +768,11 @@ For commercial licensing, please contact support@quantumnous.com
     box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.04);
   }
 
+  [data-slot='card'] > [data-slot='card-header'].border-b {
+    border-color: color-mix(in srgb, var(--border) 75%, transparent);
+    background-color: color-mix(in srgb, var(--panel) 35%, transparent);
+  }
+
   [data-slot='checkbox'][data-checked] {
     border-color: var(--brand);
     background-color: var(--brand);

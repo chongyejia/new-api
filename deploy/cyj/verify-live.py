@@ -81,7 +81,12 @@ def check_k8s(namespace: str, deployment: str) -> list[str]:
             text=True,
             stderr=subprocess.STDOUT,
         )
-        for bad_sig in ("SESSION_COOKIE_SECURE=true requires", "SESSION_COOKIE_SECURE is not enabled", "FATAL"):
+        for bad_sig in (
+            "SESSION_COOKIE_SECURE=true requires",
+            "SESSION_COOKIE_SECURE is not enabled",
+            "WARNING: TRUSTED_PROXIES is unset",
+            "FATAL",
+        ):
             if bad_sig in logs:
                 failures.append(f"Pod {name} logs contain warning/error: {bad_sig}")
 

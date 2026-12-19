@@ -7,4 +7,5 @@ resources:
   - redis.yaml
   - service.yaml
   - deployment.yaml
+  - pdb.yaml
   - ingress.yaml

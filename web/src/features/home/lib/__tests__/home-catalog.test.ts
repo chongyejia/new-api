@@ -20,7 +20,11 @@ import { describe, expect, it } from 'vitest'
 
 import type { PricingData } from '@/features/pricing/types'
 
-import { buildHomeCatalog } from '../home-catalog'
+import {
+  buildHomeCatalog,
+  resolveDocsLink,
+  splitInternalHref,
+} from '../home-catalog'
 
 describe('home-catalog module', () => {
   it('derives live counts, flagship slots, marquee pills, and featured pricing from /api/pricing', () => {
@@ -142,5 +146,33 @@ describe('home-catalog module', () => {
     for (const stale of ['gpt-4.1', 'claude-sonnet-4-5', 'gemini-2.5-pro', 'deepseek-v3.2', 'glm-4.7', 'kimi-k2']) {
       expect(allNames).not.toContain(stale)
     }
+  })
+
+  it('routes default upstream docs.newapi.pro links to internal /#quickstart while preserving custom docs URLs', () => {
+    expect(resolveDocsLink(undefined)).toEqual({
+      href: '/#quickstart',
+      external: false,
+    })
+    expect(resolveDocsLink('')).toEqual({
+      href: '/#quickstart',
+      external: false,
+    })
+    expect(resolveDocsLink('https://docs.newapi.pro')).toEqual({
+      href: '/#quickstart',
+      external: false,
+    })
+    expect(resolveDocsLink('https://docs.newapi.pro/api/')).toEqual({
+      href: '/#quickstart',
+      external: false,
+    })
+    expect(resolveDocsLink('https://docs.aixhub.cn/guide')).toEqual({
+      href: 'https://docs.aixhub.cn/guide',
+      external: true,
+    })
+    expect(splitInternalHref('/#quickstart')).toEqual({
+      to: '/',
+      hash: 'quickstart',
+    })
+    expect(splitInternalHref('/pricing')).toEqual({ to: '/pricing' })
   })
 })

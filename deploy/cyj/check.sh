@@ -90,6 +90,12 @@ else
   else
     pass "ConfigMap SESSION_COOKIE_SECURE is not enabled ($cookie_secure)"
   fi
+  trusted_proxies="$(awk -F': *' '/^[[:space:]]*TRUSTED_PROXIES:/{gsub(/["'\'' \r]/, "", $2); print $2; exit}' "$CM_FILE")"
+  if [[ -z "$trusted_proxies" ]]; then
+    fail "$CM_FILE must set TRUSTED_PROXIES explicitly (e.g. 10.249.0.0/16,127.0.0.1/32)"
+  else
+    pass "ConfigMap TRUSTED_PROXIES=$trusted_proxies"
+  fi
 fi
 
 GO_VER="$(awk '/^go [0-9]+\.[0-9]+/{print $2; exit}' go.mod || true)"
@@ -146,7 +152,8 @@ else
       printf '         - %s\n' "$v" >&2
     done
   else
-    pass "All 33 protected upstream-owned files are 0-diff vs $UPSTREAM_REF"
+    protected_count="$(grep -cvE '^[[:space:]]*(#|$)' "$PROTECTED_LIST")"
+    pass "All ${protected_count} protected upstream-owned files are 0-diff vs $UPSTREAM_REF"
   fi
 fi
 

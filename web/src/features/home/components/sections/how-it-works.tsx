@@ -226,7 +226,10 @@ export function HowItWorks() {
   ]
 
   return (
-    <section className='border-border/70 relative z-10 border-t px-6 py-24 md:py-28'>
+    <section
+      id='quickstart'
+      className='border-border/70 relative z-10 scroll-mt-20 border-t px-6 py-24 md:py-28'
+    >
       <div className='mx-auto max-w-6xl'>
         <div className='grid gap-12 lg:grid-cols-[1fr_1.25fr] lg:items-center lg:gap-16'>
           <AnimateInView>
