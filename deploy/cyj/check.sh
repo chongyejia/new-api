@@ -75,12 +75,24 @@ fi
 # 2. K8s ConfigMap, Dockerfile Go Version, and UPSTREAM_VERSION Contract
 # -----------------------------------------------------------------------------
 echo "[2/6] Checking K8s ConfigMap, Dockerfile Go version, and UPSTREAM_VERSION..."
+yaml_cm_val() {
+  local key="$1" file="$2"
+  awk -v k="$key" '
+    $0 ~ "^[ \t]*" k ":" {
+      sub("^[ \t]*" k ":[ \t]*", "")
+      gsub(/["'\'' \r\t]/, "")
+      print
+      exit
+    }
+  ' "$file"
+}
+
 CM_FILE="deploy/cyj/k8s/configmap.yaml"
 if [[ ! -f "$CM_FILE" ]]; then
   fail "Missing $CM_FILE"
 else
-  cookie_secure="$(awk -F': *' '/^[[:space:]]*SESSION_COOKIE_SECURE:/{gsub(/["'\'' \r]/, "", $2); print tolower($2); exit}' "$CM_FILE")"
-  trusted_url="$(awk -F': *' '/^[[:space:]]*SESSION_COOKIE_TRUSTED_URL:/{val=$2; for(i=3;i<=NF;i++) val=val":"$i; gsub(/["'\'' \r]/, "", val); print val; exit}' "$CM_FILE")"
+  cookie_secure="$(yaml_cm_val SESSION_COOKIE_SECURE "$CM_FILE" | tr '[:upper:]' '[:lower:]')"
+  trusted_url="$(yaml_cm_val SESSION_COOKIE_TRUSTED_URL "$CM_FILE")"
   if [[ "$cookie_secure" == "true" ]]; then
     if [[ -z "$trusted_url" || ! "$trusted_url" =~ ^https:// ]]; then
       fail "$CM_FILE sets SESSION_COOKIE_SECURE=true without a valid https:// SESSION_COOKIE_TRUSTED_URL (causes pod CrashLoopBackOff)"
@@ -88,9 +100,9 @@ else
       pass "ConfigMap SESSION_COOKIE_SECURE=true paired with SESSION_COOKIE_TRUSTED_URL=$trusted_url"
     fi
   else
-    pass "ConfigMap SESSION_COOKIE_SECURE is not enabled ($cookie_secure)"
+    fail "$CM_FILE must set SESSION_COOKIE_SECURE=true (got: '${cookie_secure:-empty}')"
   fi
-  trusted_proxies="$(awk -F': *' '/^[[:space:]]*TRUSTED_PROXIES:/{gsub(/["'\'' \r]/, "", $2); print $2; exit}' "$CM_FILE")"
+  trusted_proxies="$(yaml_cm_val TRUSTED_PROXIES "$CM_FILE")"
   if [[ -z "$trusted_proxies" ]]; then
     fail "$CM_FILE must set TRUSTED_PROXIES explicitly (e.g. 10.249.0.0/16,127.0.0.1/32)"
   else
@@ -152,7 +164,7 @@ else
       printf '         - %s\n' "$v" >&2
     done
   else
-    protected_count="$(grep -cvE '^[[:space:]]*(#|$)' "$PROTECTED_LIST")"
+    protected_count="$(grep -cvE '^[ \t]*(#|$)' "$PROTECTED_LIST")"
     pass "All ${protected_count} protected upstream-owned files are 0-diff vs $UPSTREAM_REF"
   fi
 fi
