@@ -18,13 +18,17 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { describe, expect, test } from 'vitest'
 
-import { resources } from '../config'
+import {
+  SUPPORTED_LOCALE_CODES,
+  loadLocaleTranslation,
+} from '../brand-overlays'
 
 describe('common usage log table headers', () => {
-  test.each(Object.entries(resources))(
+  test.each(SUPPORTED_LOCALE_CODES)(
     '%s gives the Time and Timing columns different headers',
-    (_, locale) => {
-      expect(locale.translation.Timing).not.toBe(locale.translation.Time)
+    async (code) => {
+      const translation = await loadLocaleTranslation(code)
+      expect(translation.Timing).not.toBe(translation.Time)
     }
   )
 })

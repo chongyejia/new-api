@@ -247,6 +247,7 @@ elif [[ "$MODE" == "full" ]]; then
 else
   CYJ_TESTS=(
     src/i18n/__tests__/brand-overlays.test.ts
+    src/i18n/__tests__/usage-log-headers.test.ts
     src/features/home/lib/__tests__/home-catalog.test.ts
     src/features/pricing/components/__tests__/model-perf-badge.test.tsx
     src/features/channels/components/__tests__/channel-quick-options.test.tsx

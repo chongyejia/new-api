@@ -16,37 +16,83 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
+import { createInstance } from 'i18next'
 import { describe, expect, it } from 'vitest'
 
 import {
-  brandLocaleOverlays,
+  SUPPORTED_LOCALE_CODES,
+  createLazyLocaleBackend,
+  loadBrandLocaleOverlay,
+  loadLocaleTranslation,
   mergeLocaleOverlay,
-  type SupportedLocaleCode,
+  resolveSupportedLocale,
 } from '../brand-overlays'
-import { resources } from '../config'
 
-const ALL_LOCALES: SupportedLocaleCode[] = [
-  'en',
-  'zhCN',
-  'fr',
-  'ru',
-  'ja',
-  'vi',
-  'zhTW',
-]
+describe('brand-overlays lazy i18n seam', () => {
+  it('resolves browser BCP-47 tags onto supported locale codes and falls back to en', () => {
+    expect(resolveSupportedLocale('zh-CN')).toBe('zhCN')
+    expect(resolveSupportedLocale('zh-Hans')).toBe('zhCN')
+    expect(resolveSupportedLocale('zh')).toBe('zhCN')
+    expect(resolveSupportedLocale('zh-TW')).toBe('zhTW')
+    expect(resolveSupportedLocale('zh-HK')).toBe('zhTW')
+    expect(resolveSupportedLocale('zh-Hant')).toBe('zhTW')
+    expect(resolveSupportedLocale('fr-FR')).toBe('fr')
+    expect(resolveSupportedLocale('ja-JP')).toBe('ja')
+    expect(resolveSupportedLocale('en-US')).toBe('en')
+    expect(resolveSupportedLocale('de-DE')).toBe('en')
+    expect(resolveSupportedLocale('')).toBe('en')
+    expect(resolveSupportedLocale(undefined)).toBe('en')
+  })
 
-describe('brand-overlays i18n seam', () => {
-  it('merges every brand overlay key into every supported locale without dropping upstream keys', () => {
-    for (const locale of ALL_LOCALES) {
-      const merged = resources[locale].translation
-      const overlay = brandLocaleOverlays[locale]
+  it('lazily merges every brand overlay key into every supported locale with full upstream key parity', async () => {
+    const enMerged = await loadLocaleTranslation('en')
+    const enKeys = Object.keys(enMerged)
+
+    for (const locale of SUPPORTED_LOCALE_CODES) {
+      const [merged, overlay] = await Promise.all([
+        loadLocaleTranslation(locale),
+        loadBrandLocaleOverlay(locale),
+      ])
       expect(Object.keys(overlay).length).toBeGreaterThan(50)
       for (const [key, value] of Object.entries(overlay)) {
         expect(merged[key]).toBe(value)
       }
       // Upstream key remains intact
       expect(merged['Model Square']).toBeTruthy()
+      // Key parity with en prevents missing keys when fallbackLng is false
+      for (const key of enKeys) {
+        expect(merged[key], `Missing key '${key}' in locale '${locale}'`).toBeDefined()
+      }
     }
+  })
+
+  it('loads only the requested locale on init and fetches additional locales on changeLanguage', async () => {
+    const instance = createInstance()
+    await instance.use(createLazyLocaleBackend()).init({
+      lng: 'zhCN',
+      fallbackLng: false,
+      supportedLngs: [...SUPPORTED_LOCALE_CODES],
+      load: 'currentOnly',
+      ns: ['translation'],
+      defaultNS: 'translation',
+      nsSeparator: false,
+    })
+
+    expect(instance.hasResourceBundle('zhCN', 'translation')).toBe(true)
+    expect(instance.hasResourceBundle('ja', 'translation')).toBe(false)
+    expect(instance.hasResourceBundle('ru', 'translation')).toBe(false)
+
+    const zhOverlay = await loadBrandLocaleOverlay('zhCN')
+    expect(instance.t('Gateway Architecture')).toBe(
+      zhOverlay['Gateway Architecture']
+    )
+
+    await instance.changeLanguage('ja')
+    expect(instance.hasResourceBundle('ja', 'translation')).toBe(true)
+    const jaOverlay = await loadBrandLocaleOverlay('ja')
+    expect(instance.t('Gateway Architecture')).toBe(
+      jaOverlay['Gateway Architecture']
+    )
   })
 
   it('keeps base bundle immutable when applying an overlay', () => {

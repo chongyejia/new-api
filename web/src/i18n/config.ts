@@ -20,45 +20,37 @@ import i18n from 'i18next'
 import LanguageDetector from 'i18next-browser-languagedetector'
 import { initReactI18next } from 'react-i18next'
 
-import { withBrandOverlays } from './brand-overlays'
-import { convertDetectedLanguage } from './languages'
-import en from './locales/en.json'
-import fr from './locales/fr.json'
-import ja from './locales/ja.json'
-import ru from './locales/ru.json'
-import vi from './locales/vi.json'
-import zhTW from './locales/zh-TW.json'
-import zhCN from './locales/zh.json'
+import {
+  SUPPORTED_LOCALE_CODES,
+  createLazyLocaleBackend,
+  resolveSupportedLocale,
+} from './brand-overlays'
 
-export const resources = withBrandOverlays({
-  en,
-  zhCN,
-  fr,
-  ru,
-  ja,
-  vi,
-  zhTW,
-})
-
-i18n
+export const i18nReady = i18n
+  .use(createLazyLocaleBackend())
   .use(LanguageDetector)
   .use(initReactI18next)
   .init({
-    resources,
-    fallbackLng: 'en',
-    supportedLngs: ['en', 'zhCN', 'fr', 'ru', 'ja', 'vi', 'zhTW'],
+    fallbackLng: false,
+    supportedLngs: [...SUPPORTED_LOCALE_CODES],
     load: 'currentOnly',
+    ns: ['translation'],
+    defaultNS: 'translation',
     nsSeparator: false, // Allow literal colons in keys (e.g., URLs, labels)
     debug: import.meta.env.DEV,
     interpolation: {
       escapeValue: false, // not needed for react as it escapes by default
     },
+    react: {
+      useSuspense: false,
+    },
     detection: {
       order: ['localStorage', 'navigator'],
       caches: ['localStorage'],
-      // Browsers report `zh-CN`/`zh-TW`/`zh`; map them onto our `zhCN`/`zhTW`
-      // codes (non-Chinese codes pass through for normal supportedLngs matching).
-      convertDetectedLanguage,
+      // Map browser BCP-47 tags onto our 7 supported locale codes (`zhCN`,
+      // `zhTW`, `en`, `fr`, `ru`, `ja`, `vi`), falling back to `en` so only
+      // the active locale chunk is fetched on first paint.
+      convertDetectedLanguage: resolveSupportedLocale,
     },
   })
 
