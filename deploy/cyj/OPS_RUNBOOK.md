@@ -16,6 +16,8 @@ Disclosed operational reference for `https://aixhub.engine17.cn` (K8s namespace 
 - **Admin session logout & OriginGuard**:
   - Endpoint is `POST /api/user/auth/logout` (not `/api/user/logout`).
   - `SessionCookieOriginGuard` requires `Origin: https://aixhub.engine17.cn` (untrusted origins return `HTTP 403`; trusted origin returns `HTTP 200`).
+- **Channel status toggle (`v1.0.0-rc.53+`)**:
+  - `PUT /api/channel/` rejects a `status` field (`Invalid parameters`). Toggle channel status via `POST /api/channel/:id/status` with `{"status": 1|2}`.
 - **Multi-replica cache propagation**:
   - `one-api` runs 2 replicas syncing via Redis PubSub. After mutating channels, `ModelMeta`, or vendors via Admin API, wait ~200ms before asserting convergence and verify across 6 consecutive probes.
 - **Alibaba task plugin (`type=17`, Channel `#9`)**:

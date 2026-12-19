@@ -103,7 +103,11 @@ fi
 
 echo "Watching Yunxiao pipeline ${PIPELINE_ID}#${RUN_ID}..."
 while true; do
-  JSON_PAYLOAD="$(fetch_run_json "$RUN_ID")"
+  if ! JSON_PAYLOAD="$(fetch_run_json "$RUN_ID" 2>/dev/null)"; then
+    echo "Transient Yunxiao query error; retrying in 15s..." >&2
+    sleep 15
+    continue
+  fi
   SUMMARY="$(summarize_json "$JSON_PAYLOAD")"
   printf '%s\n' "$SUMMARY"
   STATUS="$(printf '%s\n' "$SUMMARY" | head -n1 | sed -n 's/.*status=\([^ ]*\).*/\1/p')"
