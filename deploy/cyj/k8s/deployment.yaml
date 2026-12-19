@@ -39,7 +39,7 @@ spec:
             name: one-api-config
         - secretRef:
             name: one-api-secrets
-        image: registry.cn-shanghai.aliyuncs.com/chongyejia/new-api:v1-cyj-2026-12-19-23-14-09
+        image: registry.cn-shanghai.aliyuncs.com/chongyejia/new-api:v1-cyj-2026-12-19-23-48-56
         imagePullPolicy: IfNotPresent
         livenessProbe:
           failureThreshold: 3
