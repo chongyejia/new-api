@@ -26,6 +26,8 @@ import { CopyButton } from '@/components/copy-button'
 import { useStatus } from '@/hooks/use-status'
 import { cn } from '@/lib/utils'
 
+import { useHomeCatalog } from '../../lib/home-catalog'
+
 type SdkTabId = 'curl' | 'python' | 'node'
 type StepIndex = 0 | 1 | 2
 
@@ -43,7 +45,11 @@ function resolveBaseUrl(serverAddress?: string): string {
   return `${raw.replace(/\/+$/, '')}/v1`
 }
 
-function buildQuickStartLines(tab: SdkTabId, baseUrl: string): QuickStartLine[] {
+function buildQuickStartLines(
+  tab: SdkTabId,
+  baseUrl: string,
+  modelName: string
+): QuickStartLine[] {
   if (tab === 'python') {
     return [
       { id: 'py-1', text: 'from openai import OpenAI' },
@@ -54,7 +60,7 @@ function buildQuickStartLines(tab: SdkTabId, baseUrl: string): QuickStartLine[] 
       { id: 'py-6', text: ')' },
       { id: 'py-7', text: '' },
       { id: 'py-8', text: 'resp = client.chat.completions.create(', step: 1 },
-      { id: 'py-9', text: '    model="claude-sonnet-4-5",', step: 2 },
+      { id: 'py-9', text: `    model="${modelName}",`, step: 2 },
       {
         id: 'py-10',
         text: '    messages=[{"role": "user", "content": "Hello"}],',
@@ -82,7 +88,7 @@ function buildQuickStartLines(tab: SdkTabId, baseUrl: string): QuickStartLine[] 
         text: 'const resp = await client.chat.completions.create({',
         step: 1,
       },
-      { id: 'js-9', text: "  model: 'claude-sonnet-4-5',", step: 2 },
+      { id: 'js-9', text: `  model: '${modelName}',`, step: 2 },
       {
         id: 'js-10',
         text: "  messages: [{ role: 'user', content: 'Hello' }],",
@@ -101,7 +107,7 @@ function buildQuickStartLines(tab: SdkTabId, baseUrl: string): QuickStartLine[] 
     { id: 'sh-2', text: '  -H "Authorization: Bearer $API_KEY" \\', step: 0 },
     { id: 'sh-3', text: '  -H "Content-Type: application/json" \\' },
     { id: 'sh-4', text: "  -d '{" },
-    { id: 'sh-5', text: '    "model": "claude-sonnet-4-5",', step: 2 },
+    { id: 'sh-5', text: `    "model": "${modelName}",`, step: 2 },
     { id: 'sh-6', text: '    "stream": true,', step: 2 },
     {
       id: 'sh-7',
@@ -164,12 +170,16 @@ function renderHighlightedCodeLine(text: string) {
 export function HowItWorks() {
   const { t } = useTranslation()
   const { status } = useStatus()
+  const catalog = useHomeCatalog()
   const [activeTab, setActiveTab] = useState<SdkTabId>('curl')
   const [activeStep, setActiveStep] = useState<StepIndex>(1)
 
   const baseUrl = resolveBaseUrl(status?.server_address as string | undefined)
   const hostLabel = baseUrl.replace(/^https?:\/\//, '').replace(/\/v1$/, '')
-  const lines = buildQuickStartLines(activeTab, baseUrl)
+  const exampleModel =
+    catalog.floatingModels.find((m) => m.id === 'claude')?.modelName ??
+    'claude-sonnet-5-5'
+  const lines = buildQuickStartLines(activeTab, baseUrl, exampleModel)
   const snippet = lines.map((line) => line.text).join('\n')
 
   const steps: {

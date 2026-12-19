@@ -74,6 +74,16 @@ export function Home() {
     }
   }, [isUrl, syncIframePreferences])
 
+  useEffect(() => {
+    if (!isLoaded || content) return
+    const hash = window.location.hash.replace(/^#/, '')
+    if (!hash) return
+    const frameId = window.requestAnimationFrame(() => {
+      document.getElementById(hash)?.scrollIntoView({ behavior: 'smooth' })
+    })
+    return () => window.cancelAnimationFrame(frameId)
+  }, [isLoaded, content])
+
   if (!isLoaded) {
     return (
       <PublicLayout showMainContainer={false}>
