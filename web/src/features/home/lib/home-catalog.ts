@@ -21,12 +21,12 @@ import { useQuery } from '@tanstack/react-query'
 
 import { getPricing } from '@/features/pricing/api'
 import type {
+  PricingData,
   PricingModel,
-  PricingResponse,
   PricingVendor,
 } from '@/features/pricing/types'
 
-export type CatalogAdapter = () => Promise<PricingResponse>
+export type CatalogAdapter = () => Promise<PricingData>
 
 export interface CatalogModelPill {
   id: string
@@ -66,6 +66,7 @@ const FALLBACK_VENDORS: PricingVendor[] = [
 
 const FALLBACK_MODELS: PricingModel[] = [
   {
+    id: 1,
     model_name: 'claude-sonnet-5-5',
     vendor_id: 2,
     quota_type: 0,
@@ -77,6 +78,7 @@ const FALLBACK_MODELS: PricingModel[] = [
     tags: '对话,代码',
   },
   {
+    id: 2,
     model_name: 'gpt-6.2-sol',
     vendor_id: 1,
     quota_type: 0,
@@ -88,6 +90,7 @@ const FALLBACK_MODELS: PricingModel[] = [
     tags: '对话,旗舰',
   },
   {
+    id: 3,
     model_name: 'gemini-4-neon',
     vendor_id: 3,
     quota_type: 0,
@@ -99,6 +102,7 @@ const FALLBACK_MODELS: PricingModel[] = [
     tags: '对话,旗舰',
   },
   {
+    id: 4,
     model_name: 'deepseek-v4-pro',
     vendor_id: 5,
     quota_type: 0,
@@ -110,6 +114,7 @@ const FALLBACK_MODELS: PricingModel[] = [
     tags: '对话,推理',
   },
   {
+    id: 5,
     model_name: 'qwen4-max',
     vendor_id: 4,
     quota_type: 0,
@@ -121,6 +126,7 @@ const FALLBACK_MODELS: PricingModel[] = [
     tags: '对话,旗舰',
   },
   {
+    id: 6,
     model_name: 'kimi-k3.1-pro',
     vendor_id: 7,
     quota_type: 0,
@@ -132,6 +138,7 @@ const FALLBACK_MODELS: PricingModel[] = [
     tags: '对话,长上下文',
   },
   {
+    id: 7,
     model_name: 'doubao-seed-2-1-pro-260915',
     vendor_id: 6,
     quota_type: 0,
@@ -143,6 +150,7 @@ const FALLBACK_MODELS: PricingModel[] = [
     tags: '对话,旗舰',
   },
   {
+    id: 8,
     model_name: 'glm-5.3-prime',
     vendor_id: 8,
     quota_type: 0,
@@ -154,6 +162,7 @@ const FALLBACK_MODELS: PricingModel[] = [
     tags: '对话,旗舰',
   },
   {
+    id: 9,
     model_name: 'doubao-seedream-5-5-261028',
     vendor_id: 6,
     quota_type: 1,
@@ -165,6 +174,7 @@ const FALLBACK_MODELS: PricingModel[] = [
     tags: '图像生成,旗舰',
   },
   {
+    id: 10,
     model_name: 'doubao-seedance-2-5-260628',
     vendor_id: 6,
     quota_type: 1,
@@ -176,6 +186,7 @@ const FALLBACK_MODELS: PricingModel[] = [
     tags: '视频生成,旗舰',
   },
   {
+    id: 11,
     model_name: 'gemini-nano-banana-3',
     vendor_id: 3,
     quota_type: 1,
@@ -187,6 +198,7 @@ const FALLBACK_MODELS: PricingModel[] = [
     tags: '图像生成,旗舰',
   },
   {
+    id: 12,
     model_name: 'MiniMax/speech-2.8-hd',
     vendor_id: 9,
     quota_type: 1,
@@ -431,7 +443,7 @@ function buildMarqueeRows(
 }
 
 export function buildHomeCatalog(
-  payload?: PricingResponse | null
+  payload?: PricingData | null
 ): HomeCatalogView {
   const liveModels =
     payload?.success && Array.isArray(payload.data) && payload.data.length > 0

@@ -1,0 +1,42 @@
+# Upstream-owned files that MUST remain 0-diff vs upstream/main on cyj-internal.
+#
+# - Brand copy/terminology belongs in: web/src/i18n/brand-locales/*.json (+ web/src/i18n/brand-overlays.ts)
+# - Brand surface/control styling belongs in: web/src/styles/index.css (@layer components [data-slot] seam)
+# - Theme tokens belong in: web/src/styles/theme.css and web/src/styles/theme-presets.css
+
+# Candidate 1: upstream i18n locale catalogs (7 files)
+web/src/i18n/locales/en.json
+web/src/i18n/locales/fr.json
+web/src/i18n/locales/ja.json
+web/src/i18n/locales/ru.json
+web/src/i18n/locales/vi.json
+web/src/i18n/locales/zh-TW.json
+web/src/i18n/locales/zh.json
+
+# Candidate 2: absorbed shallow upstream UI & layout/feature overrides (26 files)
+web/src/components/data-table/core/data-table-view.tsx
+web/src/components/layout/components/section-page-layout.tsx
+web/src/components/layout/components/top-nav.tsx
+web/src/components/ui/card.tsx
+web/src/components/ui/checkbox.tsx
+web/src/components/ui/dialog.tsx
+web/src/components/ui/input.tsx
+web/src/components/ui/progress.tsx
+web/src/components/ui/sidebar.tsx
+web/src/components/ui/slider.tsx
+web/src/components/ui/switch.tsx
+web/src/components/ui/table.tsx
+web/src/components/ui/tabs.tsx
+web/src/components/ui/textarea.tsx
+web/src/features/dashboard/components/overview/announcements-panel.tsx
+web/src/features/dashboard/components/overview/api-info-item.tsx
+web/src/features/dashboard/components/overview/faq-panel.tsx
+web/src/features/dashboard/components/overview/uptime-panel.tsx
+web/src/features/dashboard/components/ui/panel-wrapper.tsx
+web/src/features/playground/components/chat/playground-empty-state.tsx
+web/src/features/playground/components/input/playground-input.tsx
+web/src/features/system-settings/models/visual-billing-document-editor.tsx
+web/src/features/usage-logs/components/usage-logs-mobile-card.tsx
+web/src/features/usage-logs/components/usage-logs-table.tsx
+web/src/features/wallet/components/recharge-form-card.tsx
+web/src/features/wallet/components/wallet-stats-card.tsx

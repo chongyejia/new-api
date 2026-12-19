@@ -1,6 +1,13 @@
-# CLAUDE.md — Project Conventions for new-api
+# CLAUDE.md — Project Conventions for new-api (AIXHub Fork)
 
-At the start of every session and every new task, before planning, coding, reviewing, or answering a project question, Read the repo-root `AGENTS.md` in full with the Read tool. Claude Code does not reliably inline an `@AGENTS.md` import, and memory, summaries, a grep, or an earlier turn's mention are not a substitute. Follow every rule in it for the rest of the work.
+## CYJ Fork (`cyj-internal` / AIXHub)
 
-- If the task touches `web/`, also Read `web/AGENTS.md` before editing frontend files.
-- If the task touches billing as defined under **Billing rules (mandatory read gate)** in `AGENTS.md`, also Read `.agents/rules/billing.md` in full before planning or editing. Tasks outside that definition may skip it.
+This fork ships Chongyejia's white-label AI gateway **AIXHub** (`https://aixhub.engine17.cn`, K8s `one-api`). Keep user-facing branding in `web/src/i18n/brand-locales/` and `web/src/styles/` while keeping AGPLv3 attribution (`LICENSE`, `NOTICE`, `THIRD-PARTY-LICENSES.md`, and QuantumNous source headers) intact.
+
+Load only the reference your task branch needs:
+
+- **UI branding, seams, or upstream sync**: read `deploy/cyj/README.md` (and `web/AGENTS.md` before editing `web/`). Run `./deploy/cyj/check.sh` before pushing.
+- **Live ops, credentials, K8s, or Yunxiao deploy**: read `deploy/cyj/OPS_RUNBOOK.md`.
+- **Code review**: read `deploy/cyj/CODING_STANDARDS.md`.
+- **Go backend, task plugins, or core gateway changes**: read the repo-root `AGENTS.md` in full before planning or editing.
+- **Billing changes** (as defined under **Billing rules** in `AGENTS.md`): also read `.agents/rules/billing.md` in full before planning or editing.

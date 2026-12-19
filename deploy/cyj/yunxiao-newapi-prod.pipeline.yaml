@@ -63,6 +63,7 @@ stages:
                   exit 2
                 fi
                 short_sha="$(printf '%s' "$source_commit" | cut -c1-9)"
+                bash deploy/cyj/check.sh --ci
                 printf '%s+cyj.%s\n' "$upstream_ver" "$short_sha" > VERSION
           docker_build_step:
             step: ACRDockerBuild

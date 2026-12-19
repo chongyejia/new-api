@@ -18,13 +18,13 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { describe, expect, it } from 'vitest'
 
-import type { PricingResponse } from '@/features/pricing/types'
+import type { PricingData } from '@/features/pricing/types'
 
 import { buildHomeCatalog } from '../home-catalog'
 
 describe('home-catalog module', () => {
   it('derives live counts, flagship slots, marquee pills, and featured pricing from /api/pricing', () => {
-    const livePayload: PricingResponse = {
+    const livePayload: PricingData = {
       success: true,
       vendors: [
         { id: 1, name: 'OpenAI', icon: 'OpenAI' },
@@ -36,6 +36,7 @@ describe('home-catalog module', () => {
       ],
       data: [
         {
+          id: 1,
           model_name: 'gpt-6.2-sol',
           vendor_id: 1,
           quota_type: 0,
@@ -47,6 +48,7 @@ describe('home-catalog module', () => {
           tags: '对话,旗舰',
         },
         {
+          id: 2,
           model_name: 'claude-sonnet-5-5',
           vendor_id: 2,
           quota_type: 0,
@@ -58,6 +60,7 @@ describe('home-catalog module', () => {
           tags: '对话,代码',
         },
         {
+          id: 3,
           model_name: 'gemini-4-neon',
           vendor_id: 3,
           quota_type: 0,
@@ -69,6 +72,7 @@ describe('home-catalog module', () => {
           tags: '对话,旗舰',
         },
         {
+          id: 4,
           model_name: 'qwen4-max',
           vendor_id: 4,
           quota_type: 0,
@@ -80,6 +84,7 @@ describe('home-catalog module', () => {
           tags: '对话,旗舰',
         },
         {
+          id: 5,
           model_name: 'deepseek-v4-pro',
           vendor_id: 5,
           quota_type: 0,
@@ -91,6 +96,7 @@ describe('home-catalog module', () => {
           tags: '对话,推理',
         },
         {
+          id: 6,
           model_name: 'kimi-k3.1-pro',
           vendor_id: 7,
           quota_type: 0,
@@ -103,7 +109,9 @@ describe('home-catalog module', () => {
         },
       ],
       group_ratio: { default: 1 },
-      usable_group: { default: 'Default group' },
+      usable_group: { default: { desc: 'Default group', ratio: 1 } },
+      supported_endpoint: { openai: '/v1/chat/completions' },
+      auto_groups: ['default'],
     }
 
     const view = buildHomeCatalog(livePayload)
