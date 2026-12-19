@@ -18,11 +18,19 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import {
   useCallback,
+  useMemo,
   useRef,
   type PointerEvent,
   type ReactNode,
 } from 'react'
-import { Claude, DeepSeek, Gemini, Meta, OpenAI, Qwen } from '@lobehub/icons'
+import {
+  ByteDance,
+  Claude,
+  DeepSeek,
+  Gemini,
+  OpenAI,
+  Qwen,
+} from '@lobehub/icons'
 import {
   Code,
   DollarSign,
@@ -40,20 +48,22 @@ import {
 import { useTranslation } from 'react-i18next'
 
 import { AnimateInView } from '@/components/animate-in-view'
+import { getLobeIcon } from '@/lib/lobe-icon'
 
+import { useHomeCatalog } from '../../lib/home-catalog'
 import { HeroTerminalDemo } from '../hero-terminal-demo'
 
 interface FeaturesProps {
   className?: string
 }
 
-const FEATURE_PROVIDER_CHIPS: { name: string; icon: ReactNode }[] = [
+const FALLBACK_PROVIDER_CHIPS: { name: string; icon: ReactNode }[] = [
   { name: 'OpenAI', icon: <OpenAI size={14} /> },
-  { name: 'Claude', icon: <Claude.Color size={14} /> },
-  { name: 'Gemini', icon: <Gemini.Color size={14} /> },
+  { name: 'Anthropic', icon: <Claude.Color size={14} /> },
+  { name: 'Google', icon: <Gemini.Color size={14} /> },
   { name: 'DeepSeek', icon: <DeepSeek.Color size={14} /> },
   { name: 'Qwen', icon: <Qwen.Color size={14} /> },
-  { name: 'Llama', icon: <Meta.Color size={14} /> },
+  { name: 'ByteDance', icon: <ByteDance.Color size={14} /> },
 ]
 
 const COMPATIBLE_CLIENTS = [
@@ -67,8 +77,36 @@ const COMPATIBLE_CLIENTS = [
 
 export function Features(_props: FeaturesProps) {
   const { t } = useTranslation()
+  const catalog = useHomeCatalog()
   const terminalSectionRef = useRef<HTMLDivElement>(null)
   const prefersReducedMotion = useReducedMotion()
+
+  const providerChips = useMemo(() => {
+    if (!catalog.isLive || catalog.vendors.length === 0) {
+      return FALLBACK_PROVIDER_CHIPS
+    }
+    const vendorCounts = new Map<number, number>()
+    for (const model of catalog.models) {
+      if (model.vendor_id != null) {
+        vendorCounts.set(
+          model.vendor_id,
+          (vendorCounts.get(model.vendor_id) ?? 0) + 1
+        )
+      }
+    }
+    const ranked = [...catalog.vendors]
+      .filter((vendor) => (vendorCounts.get(vendor.id) ?? 0) > 0)
+      .sort(
+        (a, b) =>
+          (vendorCounts.get(b.id) ?? 0) - (vendorCounts.get(a.id) ?? 0)
+      )
+      .slice(0, 6) // allow-hardcoded-limit: 首页能力卡片固定展示前 6 家在用厂商以匹配 3x2 网格布局
+    if (ranked.length === 0) return FALLBACK_PROVIDER_CHIPS
+    return ranked.map((vendor) => ({
+      name: vendor.name,
+      icon: vendor.icon ? getLobeIcon(vendor.icon, 14) : null,
+    }))
+  }, [catalog.isLive, catalog.models, catalog.vendors])
 
   const { scrollYProgress } = useScroll({
     target: terminalSectionRef,
@@ -139,14 +177,16 @@ export function Features(_props: FeaturesProps) {
       icon: <DollarSign className='size-4' />,
       visual: (
         <div className='mt-5 grid grid-cols-3 gap-2'>
-          {FEATURE_PROVIDER_CHIPS.map((item) => (
+          {providerChips.map((item) => (
             <div
               key={item.name}
               className='border-border/80 bg-panel/70 text-muted-foreground hover:border-brand/55 hover:bg-brand-soft/60 hover:text-foreground flex items-center justify-center gap-1.5 rounded-[10px] border px-2.5 py-2 font-mono text-xs transition-colors duration-200'
             >
-              <span className='flex size-3.5 shrink-0 items-center justify-center'>
-                {item.icon}
-              </span>
+              {item.icon && (
+                <span className='flex size-3.5 shrink-0 items-center justify-center'>
+                  {item.icon}
+                </span>
+              )}
               <span className='truncate'>{item.name}</span>
             </div>
           ))}
@@ -194,7 +234,7 @@ export function Features(_props: FeaturesProps) {
             <Shield className='text-primary size-5' strokeWidth={1.75} />
           </div>
           <div className='flex flex-wrap gap-1.5'>
-            {['Bearer Token', 'IP Allowlist', 'Passkey / MFA'].map((badge) => (
+            {['Bearer Token', 'Model Allowlist', 'IP Allowlist'].map((badge) => (
               <span
                 key={badge}
                 className='border-border/80 bg-panel/70 text-muted-foreground rounded-full border px-2.5 py-1 font-mono text-[11px]'

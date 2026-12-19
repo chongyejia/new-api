@@ -42,6 +42,7 @@ import { withBasePricing } from '../lib/plugin-pricing'
 import { formatPrice, formatRequestPrice } from '../lib/price'
 import { taskPriceLabel, taskUsageUnitLabel } from '../lib/task-price-display'
 import type { PricingModel, PriceType, TokenUnit } from '../types'
+import { hasModelPerfData } from '../lib/model-perf'
 import { ModelBillingModeBadge } from './model-billing-mode-badge'
 import { ModelPerfBadge, type ModelPerfBadgeData } from './model-perf-badge'
 
@@ -54,6 +55,7 @@ export interface ModelCardProps {
   showRechargePrice?: boolean
   selectedGroup?: string
   perf?: ModelPerfBadgeData
+  hideEmptyPerf?: boolean
 }
 
 export const ModelCard = memo(function ModelCard(props: ModelCardProps) {
@@ -398,10 +400,12 @@ export const ModelCard = memo(function ModelCard(props: ModelCardProps) {
         )}
       </CardContent>
       <CardFooter className='mt-auto flex-col items-stretch gap-2 border-0 bg-transparent pt-0 pb-3'>
-        <ModelPerfBadge
-          perf={props.perf}
-          className='border-border/60 border-t pt-2.5'
-        />
+        {(!props.hideEmptyPerf || hasModelPerfData(props.perf)) && (
+          <ModelPerfBadge
+            perf={props.perf}
+            className='border-border/60 border-t pt-2.5'
+          />
+        )}
         <div className='border-border/40 flex items-center justify-between gap-2 border-t pt-2'>
           <span className='text-muted-foreground/75 truncate font-mono text-[11px]'>
             {endpoints[0] || 'openai'}

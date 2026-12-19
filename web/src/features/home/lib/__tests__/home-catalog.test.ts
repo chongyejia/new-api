@@ -22,6 +22,7 @@ import type { PricingData } from '@/features/pricing/types'
 
 import {
   buildHomeCatalog,
+  canSelfRegister,
   resolveDocsLink,
   splitInternalHref,
 } from '../home-catalog'
@@ -174,5 +175,20 @@ describe('home-catalog module', () => {
       hash: 'quickstart',
     })
     expect(splitInternalHref('/pricing')).toEqual({ to: '/pricing' })
+  })
+
+  it('determines self-registration availability from self_use_mode_enabled and register_enabled', () => {
+    expect(canSelfRegister(null)).toBe(false)
+    expect(canSelfRegister(undefined)).toBe(false)
+    expect(
+      canSelfRegister({ self_use_mode_enabled: true, register_enabled: true })
+    ).toBe(false)
+    expect(
+      canSelfRegister({ self_use_mode_enabled: false, register_enabled: false })
+    ).toBe(false)
+    expect(
+      canSelfRegister({ self_use_mode_enabled: false, register_enabled: true })
+    ).toBe(true)
+    expect(canSelfRegister({ self_use_mode_enabled: false })).toBe(true)
   })
 })

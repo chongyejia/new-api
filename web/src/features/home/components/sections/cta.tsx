@@ -30,6 +30,9 @@ import { useTranslation } from 'react-i18next'
 
 import { AnimateInView } from '@/components/animate-in-view'
 import { Button } from '@/components/ui/button'
+import { useStatus } from '@/hooks/use-status'
+
+import { canSelfRegister } from '../../lib/home-catalog'
 
 interface CTAProps {
   className?: string
@@ -38,6 +41,8 @@ interface CTAProps {
 
 export function CTA(props: CTAProps) {
   const { t } = useTranslation()
+  const { status } = useStatus()
+  const allowSelfRegister = canSelfRegister(status)
   const sectionRef = useRef<HTMLElement>(null)
   const prefersReducedMotion = useReducedMotion()
 
@@ -89,16 +94,20 @@ export function CTA(props: CTAProps) {
           </span>
         </h2>
         <p className='text-muted-foreground mx-auto mt-5 max-w-lg text-sm leading-relaxed md:text-base'>
-          {t(
-            'Create an account in seconds, generate your scoped API key, and connect your production apps immediately.'
-          )}
+          {allowSelfRegister
+            ? t(
+                'Create an account in seconds, generate your scoped API key, and connect your production apps immediately.'
+              )
+            : t(
+                'Sign in with your team account, create a scoped API key, and connect your services or AI tools in minutes.'
+              )}
         </p>
         <div className='mt-9 flex flex-wrap items-center justify-center gap-3'>
           <Button
             className='cyj-cta-glow group h-12 rounded-[14px] px-7 text-sm font-semibold'
-            render={<Link to='/sign-up' />}
+            render={<Link to={allowSelfRegister ? '/sign-up' : '/sign-in'} />}
           >
-            {t('Get API Key')}
+            {allowSelfRegister ? t('Get API Key') : t('Sign in to Console')}
             <ArrowRight className='ml-1 size-4 transition-transform duration-200 group-hover:translate-x-0.5' />
           </Button>
           <Button

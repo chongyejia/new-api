@@ -73,6 +73,7 @@ export interface PricingSidebarProps {
   models: PricingModel[]
   hasActiveFilters: boolean
   onClearFilters: () => void
+  hideEmptyOptions?: boolean
   className?: string
 }
 
@@ -218,21 +219,28 @@ export const PricingSidebar = memo(function PricingSidebar(
       label: quotaTypeLabels[QUOTA_TYPES.ALL],
       count: props.models.length,
     },
-    {
-      value: QUOTA_TYPES.TOKEN,
-      label: quotaTypeLabels[QUOTA_TYPES.TOKEN],
-      count: counts.quotas.token,
-    },
-    {
-      value: QUOTA_TYPES.REQUEST,
-      label: quotaTypeLabels[QUOTA_TYPES.REQUEST],
-      count: counts.quotas.request,
-    },
-    {
-      value: QUOTA_TYPES.TASK,
-      label: quotaTypeLabels[QUOTA_TYPES.TASK],
-      count: counts.quotas.task,
-    },
+    ...[
+      {
+        value: QUOTA_TYPES.TOKEN,
+        label: quotaTypeLabels[QUOTA_TYPES.TOKEN],
+        count: counts.quotas.token,
+      },
+      {
+        value: QUOTA_TYPES.REQUEST,
+        label: quotaTypeLabels[QUOTA_TYPES.REQUEST],
+        count: counts.quotas.request,
+      },
+      {
+        value: QUOTA_TYPES.TASK,
+        label: quotaTypeLabels[QUOTA_TYPES.TASK],
+        count: counts.quotas.task,
+      },
+    ].filter(
+      (option) =>
+        !props.hideEmptyOptions ||
+        option.count > 0 ||
+        props.quotaTypeFilter === option.value
+    ),
   ]
 
   const tagOptions: FilterOption[] = [
@@ -241,11 +249,18 @@ export const PricingSidebar = memo(function PricingSidebar(
       label: t('All Tags'),
       count: props.models.length,
     },
-    ...props.tags.map((tag) => ({
-      value: tag,
-      label: tag,
-      count: counts.tags.get(tag.toLowerCase()) ?? 0,
-    })),
+    ...props.tags
+      .map((tag) => ({
+        value: tag,
+        label: tag,
+        count: counts.tags.get(tag.toLowerCase()) ?? 0,
+      }))
+      .filter(
+        (option) =>
+          !props.hideEmptyOptions ||
+          option.count > 0 ||
+          props.tagFilter === option.value
+      ),
   ]
 
   const endpointOptions: FilterOption[] = [
@@ -260,7 +275,13 @@ export const PricingSidebar = memo(function PricingSidebar(
         value,
         label,
         count: counts.endpoints.get(value) ?? 0,
-      })),
+      }))
+      .filter(
+        (option) =>
+          !props.hideEmptyOptions ||
+          option.count > 0 ||
+          props.endpointTypeFilter === option.value
+      ),
   ]
 
   return (
@@ -292,12 +313,14 @@ export const PricingSidebar = memo(function PricingSidebar(
       )}
 
       <div className='space-y-1'>
-        <FilterSection
-          title={t('Groups')}
-          value={props.groupFilter}
-          options={groupOptions}
-          onChange={props.onGroupChange}
-        />
+        {props.groups.length > 1 && (
+          <FilterSection
+            title={t('Groups')}
+            value={props.groupFilter}
+            options={groupOptions}
+            onChange={props.onGroupChange}
+          />
+        )}
         <FilterSection
           title={t('All Vendors')}
           value={props.vendorFilter}

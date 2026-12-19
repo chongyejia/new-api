@@ -21,6 +21,7 @@ import { useTranslation } from 'react-i18next'
 
 import { PublicLayout } from '@/components/layout'
 import { PageTransition } from '@/components/page-transition'
+import { useStatus } from '@/hooks/use-status'
 
 import {
   LoadingSkeleton,
@@ -49,6 +50,8 @@ const MODALITY_TAG_ORDER = [
 
 export function Pricing() {
   const { t } = useTranslation()
+  const { status } = useStatus()
+  const isSelfUseMode = Boolean(status?.self_use_mode_enabled)
   const [selectedModelName, setSelectedModelName] = useState<string | null>(
     null
   )
@@ -131,6 +134,8 @@ export function Pricing() {
     }))
   }, [availableTags, models])
 
+  const effectiveShowRechargePrice = isSelfUseMode ? false : showRechargePrice
+
   const handleClearAll = useCallback(() => {
     clearFilters()
     clearSearch()
@@ -155,8 +160,9 @@ export function Pricing() {
           priceRate={priceRate}
           usdExchangeRate={usdExchangeRate}
           tokenUnit={tokenUnit}
-          showRechargePrice={showRechargePrice}
+          showRechargePrice={effectiveShowRechargePrice}
           selectedGroup={groupFilter}
+          hideEmptyPerf
         />
       )
     }
@@ -167,7 +173,7 @@ export function Pricing() {
         priceRate={priceRate}
         usdExchangeRate={usdExchangeRate}
         tokenUnit={tokenUnit}
-        showRechargePrice={showRechargePrice}
+        showRechargePrice={effectiveShowRechargePrice}
         selectedGroup={groupFilter}
         onModelClick={handleModelClick}
       />
@@ -284,6 +290,7 @@ export function Pricing() {
               models={models || []}
               hasActiveFilters={hasActiveFilters}
               onClearFilters={clearFilters}
+              hideEmptyOptions
               className='hover-scrollbar sticky top-20 hidden max-h-[calc(100dvh-6rem)] self-start overflow-y-auto xl:block'
             />
 
@@ -295,8 +302,10 @@ export function Pricing() {
                 onSortChange={setSortBy}
                 tokenUnit={tokenUnit}
                 onTokenUnitChange={setTokenUnit}
-                showRechargePrice={showRechargePrice}
+                showRechargePrice={effectiveShowRechargePrice}
                 onRechargePriceChange={setShowRechargePrice}
+                hideRechargeToggle={isSelfUseMode}
+                hideEmptyOptions
                 viewMode={viewMode}
                 onViewModeChange={setViewMode}
                 quotaTypeFilter={quotaTypeFilter}
@@ -342,7 +351,7 @@ export function Pricing() {
               priceRate={priceRate ?? 1}
               usdExchangeRate={usdExchangeRate ?? 1}
               tokenUnit={tokenUnit}
-              showRechargePrice={showRechargePrice}
+              showRechargePrice={effectiveShowRechargePrice}
             />
           )}
         </PageTransition>

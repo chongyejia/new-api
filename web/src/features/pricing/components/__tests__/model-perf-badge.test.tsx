@@ -19,6 +19,7 @@ For commercial licensing, please contact support@quantumnous.com
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
+import { hasModelPerfData } from '../../lib/model-perf'
 import { ModelPerfBadge } from '../model-perf-badge'
 
 describe('ModelPerfBadge', () => {
@@ -45,5 +46,32 @@ describe('ModelPerfBadge', () => {
     render(<ModelPerfBadge perf={undefined} />)
     expect(screen.getByText('—s')).toBeTruthy()
     expect(screen.getByText('—t/s')).toBeTruthy()
+  })
+
+  it('detects whether live 24h telemetry exists via hasModelPerfData', () => {
+    expect(hasModelPerfData(undefined)).toBe(false)
+    expect(
+      hasModelPerfData({
+        avg_latency_ms: Number.NaN,
+        success_rate: Number.NaN,
+        avg_tps: Number.NaN,
+        recent_success_series: [],
+      })
+    ).toBe(false)
+    expect(
+      hasModelPerfData({
+        avg_latency_ms: 0,
+        success_rate: Number.NaN,
+        avg_tps: 0,
+        recent_success_series: [{ ts: 3600, success_rate: 100 }],
+      })
+    ).toBe(true)
+    expect(
+      hasModelPerfData({
+        avg_latency_ms: 1200,
+        success_rate: 99.5,
+        avg_tps: 40,
+      })
+    ).toBe(true)
   })
 })

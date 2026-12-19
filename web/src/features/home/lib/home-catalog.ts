@@ -499,6 +499,16 @@ export function buildHomeCatalog(
   }
 }
 
+export function canSelfRegister(
+  status?: {
+    self_use_mode_enabled?: boolean
+    register_enabled?: boolean
+  } | null
+): boolean {
+  if (!status) return false
+  return !status.self_use_mode_enabled && status.register_enabled !== false
+}
+
 export const DEFAULT_INTERNAL_DOCS_HREF = '/#quickstart'
 
 const UPSTREAM_DEFAULT_DOCS_HOST = 'docs.newapi.pro'

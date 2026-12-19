@@ -36,6 +36,7 @@ import { getLobeIcon } from '@/lib/lobe-icon'
 import { cn } from '@/lib/utils'
 
 import {
+  canSelfRegister,
   resolveDocsLink,
   splitInternalHref,
   useHomeCatalog,
@@ -152,6 +153,7 @@ function resolveGatewayBaseUrl(serverAddress?: string): string {
 export function Hero(props: HeroProps) {
   const { t } = useTranslation()
   const { status } = useStatus()
+  const allowSelfRegister = canSelfRegister(status)
   const catalog = useHomeCatalog()
   const prefersReducedMotion = useReducedMotion()
   const sectionRef = useRef<HTMLElement>(null)
@@ -433,9 +435,9 @@ export function Hero(props: HeroProps) {
             <>
               <Button
                 className='cyj-cta-glow group h-12 rounded-[14px] px-7 text-sm font-semibold'
-                render={<Link to='/sign-up' />}
+                render={<Link to={allowSelfRegister ? '/sign-up' : '/sign-in'} />}
               >
-                {t('Get API Key')}
+                {allowSelfRegister ? t('Get API Key') : t('Sign in to Console')}
                 <ArrowRight className='ml-1.5 size-4 transition-transform duration-200 group-hover:translate-x-0.5' />
               </Button>
               <Button
