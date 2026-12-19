@@ -112,15 +112,11 @@ while true; do
   printf '%s\n' "$SUMMARY"
   STATUS="$(printf '%s\n' "$SUMMARY" | head -n1 | sed -n 's/.*status=\([^ ]*\).*/\1/p')"
   if [[ "$STATUS" == "SUCCESS" ]]; then
+    kubectl -n one-api rollout status deploy/one-api --timeout=120s
     break
   elif [[ "$STATUS" == "FAIL" || "$STATUS" == "CANCELED" ]]; then
     echo "Pipeline ${PIPELINE_ID}#${RUN_ID} ended with status=${STATUS}" >&2
     exit 1
-  fi
-  if printf '%s\n' "$SUMMARY" | grep -q 'Rolling upgrade.*RUNNING'; then
-    echo "Build finished; handing off to kubectl rollout status..."
-    kubectl -n one-api rollout status deploy/one-api --timeout=180s
-    break
   fi
   sleep 15
 done
